@@ -937,6 +937,12 @@ final class Mailer {
 		return str_replace( array_keys( $replacements ), array_values( $replacements ), $text );
 	}
 
+	/** Platzhalter für die Editor-Vorschau mit Beispiel-Empfänger auflösen. */
+	public static function preview_placeholders( string $html ): string {
+		$sample = (object) [ 'first_name' => 'Max', 'last_name' => 'Mustermann' ];
+		return self::replace_placeholders( $html, $sample, 'max@example.com' );
+	}
+
 	public static function phpmailer_debug_output( $message, $level = 0 ): void {
 		self::$smtp_debug_output .= trim( $message ) . "\n";
 	}

@@ -198,7 +198,9 @@ final class Menu {
 					continue;
 				}
 				if ( isset( $b['uid'] ) ) {
-					$blocks[ (string) $b['uid'] ] = \Oikode\Newsletter\Mail\Mailer::render_block_html( $b );
+					$blocks[ (string) $b['uid'] ] = \Oikode\Newsletter\Mail\Mailer::preview_placeholders(
+						\Oikode\Newsletter\Mail\Mailer::render_block_html( $b )
+					);
 				}
 				if ( isset( $b['cols'] ) && is_array( $b['cols'] ) ) {
 					foreach ( $b['cols'] as $col ) {
@@ -212,7 +214,9 @@ final class Menu {
 		$walk( $payload['blocks'] );
 		wp_send_json_success( [
 			'blocks' => $blocks,
-			'doc'    => \Oikode\Newsletter\Mail\Mailer::blocks_to_html( wp_json_encode( $payload ) ),
+			'doc'    => \Oikode\Newsletter\Mail\Mailer::preview_placeholders(
+				\Oikode\Newsletter\Mail\Mailer::blocks_to_html( wp_json_encode( $payload ) )
+			),
 		] );
 	}
 
