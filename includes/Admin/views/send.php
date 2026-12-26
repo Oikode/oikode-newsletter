@@ -132,7 +132,7 @@ $campaigns = CampaignRepository::list( 100 );
 	<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New newsletter', 'oikode-newsletter' ); ?></a>
 </div>
 
-<div class="ok-card">
+<div class="ok-card ok-card-wide">
 	<?php if ( ! $campaigns ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No newsletters yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>

@@ -22,7 +22,7 @@ $groups = GroupRepository::list();
 	<?php if ( ! $groups ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No groups yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
-	<table class="wp-list-table widefat striped">
+	<table class="ok-table">
 		<thead><tr><th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Visibility', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Forms', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></th><th></th></tr></thead>
 		<tbody>
 		<?php foreach ( $groups as $g ) : ?>

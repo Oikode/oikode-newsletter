@@ -93,7 +93,7 @@ if ( $campaign_id ) :
 	<?php endforeach; ?>
 </div>
 
-<div class="ok-card">
+<div class="ok-card ok-card-wide">
 	<form method="get" class="ok-filters">
 		<input type="hidden" name="page" value="<?php echo esc_attr( Menu::SLUG_HISTORY ); ?>">
 		<input type="hidden" name="campaign" value="<?php echo (int) $campaign_id; ?>">
@@ -171,7 +171,7 @@ $campaigns = CampaignRepository::list_by_status(
 	<p class="ok-section-description"><?php esc_html_e( 'Scheduled, running and completed newsletters with delivery status. Drafts live in the Newsletter list.', 'oikode-newsletter' ); ?></p>
 </div>
 
-<div class="ok-card">
+<div class="ok-card ok-card-wide">
 	<?php if ( ! $campaigns ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No newsletters in the history yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>

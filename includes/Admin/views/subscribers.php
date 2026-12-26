@@ -91,7 +91,7 @@ $total = SubscriberRepository::count( $args );
 	<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New subscriber', 'oikode-newsletter' ); ?></a>
 </div>
 
-<div class="ok-card">
+<div class="ok-card ok-card-wide">
 	<form method="get" class="ok-filters">
 		<input type="hidden" name="page" value="<?php echo esc_attr( Menu::SLUG_SUBS ); ?>">
 		<select name="status">

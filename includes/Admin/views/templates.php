@@ -94,7 +94,7 @@ $templates = TemplateRepository::list();
 	<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New template', 'oikode-newsletter' ); ?></a>
 </div>
 
-<div class="ok-card">
+<div class="ok-card ok-card-wide">
 	<?php if ( ! $templates ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No templates yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
