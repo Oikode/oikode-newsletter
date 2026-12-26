@@ -542,6 +542,33 @@
 				var live = el( 'div', 'oknl-ed-live' );
 				live.dataset.uid = b.uid;
 				item.appendChild( live );
+				// Bild-Breite per Ziehgriff an der Vorschau ändern.
+				if ( 'image' === b.type ) {
+					var rz = el( 'div', 'oknl-ed-resize', '<span class="dashicons dashicons-leftright"></span>' );
+					rz.title = T.resize || 'Resize';
+					rz.addEventListener( 'mousedown', function ( ev ) {
+						ev.preventDefault();
+						ev.stopPropagation();
+						item.draggable = false;
+						var startX = ev.clientX;
+						var startW = Math.max( 10, Math.min( 100, parseInt( b.width || 100, 10 ) ) );
+						var base = item.querySelector( '.oknl-ed-live' ).getBoundingClientRect().width || 400;
+						function onMove( e2 ) {
+							b.width = Math.max( 10, Math.min( 100, Math.round( startW + ( e2.clientX - startX ) * 100 / base ) ) );
+							sync();
+							refresh();
+						}
+						function onUp() {
+							document.removeEventListener( 'mousemove', onMove );
+							document.removeEventListener( 'mouseup', onUp );
+							item.draggable = true;
+							changed();
+						}
+						document.addEventListener( 'mousemove', onMove );
+						document.addEventListener( 'mouseup', onUp );
+					} );
+					item.appendChild( rz );
+				}
 			}
 
 			item.addEventListener( 'click', function ( ev ) {

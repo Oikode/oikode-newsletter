@@ -114,6 +114,7 @@ final class Menu {
 					'changeImage'   => __( 'Change image', 'oikode-newsletter' ),
 					'removeImage'   => __( 'Remove', 'oikode-newsletter' ),
 					'noImage'       => __( 'No image selected', 'oikode-newsletter' ),
+					'resize'        => __( 'Drag to resize', 'oikode-newsletter' ),
 					'close'         => __( 'Close', 'oikode-newsletter' ),
 					'insertPh'      => __( 'Placeholder…', 'oikode-newsletter' ),
 					'typeHere'      => __( 'Enter content…', 'oikode-newsletter' ),
