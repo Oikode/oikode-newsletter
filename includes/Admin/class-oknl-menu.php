@@ -125,6 +125,7 @@ final class Menu {
 					'color'       => __( 'Color', 'oikode-newsletter' ),
 					'font_size'   => __( 'Font size (px)', 'oikode-newsletter' ),
 					'url'         => __( 'URL', 'oikode-newsletter' ),
+					'link'        => __( 'Link URL (optional)', 'oikode-newsletter' ),
 					'alt'         => __( 'Alt text', 'oikode-newsletter' ),
 					'width'       => __( 'Width (%)', 'oikode-newsletter' ),
 					'bg_color'    => __( 'Background', 'oikode-newsletter' ),
@@ -153,7 +154,7 @@ final class Menu {
 		return [
 			[ 'type' => 'heading',      'label' => __( 'Heading', 'oikode-newsletter' ),      'icon' => 'dashicons-heading',      'group' => 'content', 'settings' => [ 'text', 'level', 'align', 'color', 'font_size' ] ],
 			[ 'type' => 'text',         'label' => __( 'Text', 'oikode-newsletter' ),         'icon' => 'dashicons-text',         'group' => 'content', 'settings' => [ 'align', 'color', 'font_size' ] ],
-			[ 'type' => 'image',        'label' => __( 'Image', 'oikode-newsletter' ),        'icon' => 'dashicons-format-image', 'group' => 'content', 'settings' => [ 'url', 'alt', 'width', 'align' ] ],
+			[ 'type' => 'image',        'label' => __( 'Image', 'oikode-newsletter' ),        'icon' => 'dashicons-format-image', 'group' => 'content', 'settings' => [ 'url', 'alt', 'width', 'height', 'link', 'radius', 'align' ] ],
 			[ 'type' => 'button',       'label' => __( 'Button', 'oikode-newsletter' ),       'icon' => 'dashicons-button',       'group' => 'content', 'settings' => [ 'text', 'url', 'align', 'bg_color', 'text_color', 'font_size', 'radius', 'pad_v', 'pad_h' ] ],
 			[ 'type' => 'dynamic',      'label' => __( 'Placeholder', 'oikode-newsletter' ),  'icon' => 'dashicons-editor-code',  'group' => 'content', 'settings' => [ 'placeholder' ] ],
 			[ 'type' => 'content_area', 'label' => __( 'Content block', 'oikode-newsletter' ),'icon' => 'dashicons-edit',         'group' => 'content', 'settings' => [], 'topOnly' => true ],

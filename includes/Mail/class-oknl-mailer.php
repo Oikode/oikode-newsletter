@@ -193,8 +193,19 @@ final class Mailer {
 				$alt       = esc_attr( $block['alt'] ?? '' );
 				$width_pct = max( 1, min( 100, (int) ( $block['width'] ?? 100 ) ) );
 				$px        = (int) round( self::$render_content_width * $width_pct / 100 );
+				$height    = max( 0, (int) ( $block['height'] ?? 0 ) );
+				$radius    = max( 0, min( 40, (int) ( $block['radius'] ?? 0 ) ) );
 				$align     = in_array( $block['align'] ?? '', [ 'left', 'center', 'right' ], true ) ? $block['align'] : 'center';
-				return "<div style=\"margin:0 0 12px;text-align:{$align};\"><img src=\"{$url}\" width=\"{$px}\" alt=\"{$alt}\" style=\"width:{$px}px;max-width:100%;height:auto;border:0;display:inline-block;\"></div>";
+				$style     = 'width:' . $px . 'px;max-width:100%;border:0;display:inline-block;'
+					. ( $height ? 'height:' . $height . 'px;' : 'height:auto;' )
+					. ( $radius ? 'border-radius:' . $radius . 'px;' : '' );
+				$img       = '<img src="' . $url . '" width="' . $px . '"'
+					. ( $height ? ' height="' . $height . '"' : '' )
+					. ' alt="' . $alt . '" style="' . $style . '">';
+				if ( ! empty( $block['link'] ) ) {
+					$img = '<a href="' . esc_url( $block['link'] ) . '" style="border:0;text-decoration:none;">' . $img . '</a>';
+				}
+				return "<div style=\"margin:0 0 12px;text-align:{$align};\">{$img}</div>";
 			case 'button':
 				$url    = esc_url( $block['url'] ?? '#' );
 				$text   = esc_html( $block['text'] ?? 'Button' );
