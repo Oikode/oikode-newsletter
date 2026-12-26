@@ -38,6 +38,13 @@ final class Menu {
 		add_action( 'admin_post_oknl_save_group', [ self::class, 'save_group' ] );
 		add_action( 'admin_post_oknl_delete_group', [ self::class, 'delete_group' ] );
 		add_action( 'admin_post_oknl_save_campaign', [ self::class, 'save_campaign' ] );
+		add_action( 'admin_post_oknl_delete_campaign', [ self::class, 'delete_campaign' ] );
+		add_action( 'admin_post_oknl_duplicate_campaign', [ self::class, 'duplicate_campaign' ] );
+		add_action( 'admin_post_oknl_campaign_test', [ self::class, 'campaign_test' ] );
+		add_action( 'admin_post_oknl_export_campaign_log', [ self::class, 'export_campaign_log' ] );
+		add_action( 'admin_post_oknl_save_subscriber', [ self::class, 'save_subscriber' ] );
+		add_action( 'admin_post_oknl_save_template', [ self::class, 'save_template' ] );
+		add_action( 'admin_post_oknl_delete_template', [ self::class, 'delete_template' ] );
 	}
 
 	public static function menu(): void {
@@ -140,21 +147,218 @@ final class Menu {
 		self::back( self::SLUG_GROUPS );
 	}
 
+	public static function save_subscriber(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_save_subscriber' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$email = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
+		if ( ! is_email( $email ) ) {
+			self::back( self::SLUG_SUBS, '&error=email' );
+		}
+		$id      = absint( $_POST['id'] ?? 0 );
+		$status  = sanitize_key( $_POST['status'] ?? 'active' );
+		$sub_id  = \Oikode\Newsletter\Storage\SubscriberRepository::save( [
+			'id'         => $id ?: null,
+			'email'      => $email,
+			'first_name' => sanitize_text_field( wp_unslash( $_POST['first_name'] ?? '' ) ),
+			'last_name'  => sanitize_text_field( wp_unslash( $_POST['last_name'] ?? '' ) ),
+			'status'     => in_array( $status, [ 'pending', 'active', 'unsubscribed', 'bounced' ], true ) ? $status : 'active',
+			'created_at' => current_time( 'mysql' ),
+		] );
+		if ( $sub_id ) {
+			\Oikode\Newsletter\Storage\SubscriberRepository::set_groups( $sub_id, array_map( 'absint', (array) ( $_POST['group_ids'] ?? [] ) ) );
+		}
+		self::back( self::SLUG_SUBS, '&saved=1' );
+	}
+
+	public static function save_template(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_save_template' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		\Oikode\Newsletter\Storage\TemplateRepository::save( [
+			'id'             => absint( $_POST['id'] ?? 0 ) ?: null,
+			'name'           => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ),
+			'subject'        => sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ),
+			'body_html'      => wp_kses_post( wp_unslash( $_POST['body_html'] ?? '' ) ),
+			'trigger_type'   => in_array( $_POST['trigger_type'] ?? 'manual', [ 'manual', 'on_submit' ], true ) ? $_POST['trigger_type'] : 'manual',
+			'recipient'      => in_array( $_POST['recipient'] ?? 'subscriber', [ 'subscriber', 'group', 'admin', 'custom' ], true ) ? $_POST['recipient'] : 'subscriber',
+			'recipient_meta' => sanitize_email( wp_unslash( $_POST['recipient_meta'] ?? '' ) ) ?: null,
+			'status'         => 'inactive' === ( $_POST['status'] ?? '' ) ? 'inactive' : 'active',
+			'created_at'     => current_time( 'mysql' ),
+		] );
+		self::back( self::SLUG_TEMPLATES, '&saved=1' );
+	}
+
+	public static function delete_template(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_delete_template' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		\Oikode\Newsletter\Storage\TemplateRepository::delete( absint( $_POST['id'] ?? 0 ) );
+		self::back( self::SLUG_TEMPLATES );
+	}
+
 	public static function save_campaign(): void {
 		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_save_campaign' ) ) {
 			wp_die( 'Forbidden' );
 		}
+		$id    = absint( $_POST['id'] ?? 0 );
+		$mode  = sanitize_key( $_POST['mode'] ?? 'draft' );
 		$all   = ! empty( $_POST['groups_all'] );
-		$gids  = array_map( 'absint', (array) ( $_POST['group_ids'] ?? [] ) );
+		$gids  = array_values( array_filter( array_map( 'absint', (array) ( $_POST['group_ids'] ?? [] ) ) ) );
 		$sched = sanitize_text_field( wp_unslash( $_POST['scheduled_at'] ?? '' ) );
-		\Oikode\Newsletter\Storage\CampaignRepository::save( [
-			'template_id'  => absint( $_POST['template_id'] ?? 0 ),
-			'group_ids'    => $all ? 'all' : wp_json_encode( array_values( array_filter( $gids ) ) ),
-			'subject'      => '',
-			'scheduled_at' => '' !== $sched ? str_replace( 'T', ' ', $sched ) . ':00' : null,
-			'status'       => '' !== $sched ? 'scheduled' : 'queued',
-			'created_at'   => current_time( 'mysql' ),
+		$sched = '' !== $sched ? str_replace( 'T', ' ', $sched ) . ':00' : null;
+
+		$status = 'draft';
+		if ( 'schedule' === $mode && $sched ) {
+			$status = 'scheduled';
+		} elseif ( 'send' === $mode ) {
+			$status = 'preparing';
+		}
+
+		$cid = \Oikode\Newsletter\Storage\CampaignRepository::save( [
+			'id'            => $id ?: null,
+			'template_id'   => absint( $_POST['template_id'] ?? 0 ),
+			'group_ids'     => $all ? 'all' : wp_json_encode( $gids ),
+			'subject'       => sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ),
+			'sender_name'   => sanitize_text_field( wp_unslash( $_POST['sender_name'] ?? '' ) ),
+			'sender_email'  => sanitize_email( wp_unslash( $_POST['sender_email'] ?? '' ) ),
+			'content_html'  => wp_kses_post( wp_unslash( $_POST['content_html'] ?? '' ) ),
+			'scheduled_at'  => $sched,
+			'status'        => $status,
+			'created_at'    => current_time( 'mysql' ),
 		] );
-		self::back( self::SLUG_HISTORY );
+
+		if ( ! $cid ) {
+			self::back( self::SLUG_SEND, '&error=save' );
+		}
+
+		if ( 'send' === $mode ) {
+			$count = \Oikode\Newsletter\Mail\Mailer::send_campaign(
+				absint( $_POST['template_id'] ?? 0 ),
+				$all ? null : $gids,
+				'',
+				'',
+				'',
+				$cid
+			);
+			\Oikode\Newsletter\Mail\Mailer::finish_campaign_queueing( $cid, $count );
+			self::back( self::SLUG_HISTORY, '&queued=' . $count );
+		}
+
+		self::back( self::SLUG_SEND, '&edit=' . $cid . '&saved=1' );
+	}
+
+	public static function delete_campaign(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_delete_campaign' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$id       = absint( $_POST['id'] ?? 0 );
+		$campaign = \Oikode\Newsletter\Storage\CampaignRepository::get( $id );
+		if ( $campaign && 'draft' === $campaign->status ) {
+			\Oikode\Newsletter\Storage\CampaignRepository::delete( $id );
+		}
+		self::back( self::SLUG_SEND );
+	}
+
+	public static function duplicate_campaign(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_duplicate_campaign' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$new_id = \Oikode\Newsletter\Storage\CampaignRepository::duplicate( absint( $_POST['id'] ?? 0 ) );
+		self::back( self::SLUG_SEND, $new_id ? '&edit=' . $new_id : '' );
+	}
+
+	public static function campaign_test(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_campaign_test' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$to  = sanitize_email( wp_unslash( $_POST['test_email'] ?? '' ) );
+		$res = \Oikode\Newsletter\Mail\Mailer::send_test_mail( absint( $_POST['template_id'] ?? 0 ), $to, '', '', '' );
+		set_transient( 'oknl_test_result', [
+			'ok' => ! is_wp_error( $res ) && true === $res,
+			'to' => $to,
+		], MINUTE_IN_SECONDS * 5 );
+		self::back( self::SLUG_SEND, '&tested=1' );
+	}
+
+	public static function export_campaign_log(): void {
+		$campaign_id = absint( $_GET['campaign_id'] ?? 0 );
+		if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( $_GET['_wpnonce'] ?? '', 'oknl_export_campaign_log_' . $campaign_id ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$rows = \Oikode\Newsletter\Storage\CampaignRepository::log( $campaign_id, [
+			'status' => sanitize_key( $_GET['status'] ?? '' ),
+			'search' => sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ),
+			'limit'  => 10000,
+		] );
+
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="oknl-campaign-' . $campaign_id . '.csv"' );
+		$out = fopen( 'php://output', 'w' );
+		fputcsv( $out, [ 'email', 'first_name', 'last_name', 'status', 'sent_at', 'opened_at', 'open_count', 'clicked_at', 'click_count', 'bounced_at', 'error' ] );
+		foreach ( $rows as $r ) {
+			fputcsv( $out, [
+				$r->recipient_email, $r->first_name ?? '', $r->last_name ?? '', $r->status,
+				$r->sent_at, $r->opened_at, $r->open_count, $r->clicked_at, $r->click_count,
+				$r->bounced_at ?? '', $r->error_message,
+			] );
+		}
+		fclose( $out );
+		exit;
+	}
+
+	/* ── Status-Labels & Badges ─────────────────────────────────────────── */
+
+	public static function campaign_status_label( string $status ): string {
+		$map = [
+			'draft'        => __( 'Draft', 'oikode-newsletter' ),
+			'sent'         => __( 'Sent', 'oikode-newsletter' ),
+			'sent_partial' => __( 'Partial', 'oikode-newsletter' ),
+			'skipped'      => __( 'Skipped', 'oikode-newsletter' ),
+			'failed'       => __( 'Failed', 'oikode-newsletter' ),
+			'preparing'    => __( 'Preparing', 'oikode-newsletter' ),
+			'needs_review' => __( 'Check delivery', 'oikode-newsletter' ),
+			'sending'      => __( 'Sending', 'oikode-newsletter' ),
+			'scheduled'    => __( 'Scheduled', 'oikode-newsletter' ),
+		];
+		return $map[ $status ] ?? $status;
+	}
+
+	public static function campaign_badge_class( string $status ): string {
+		switch ( $status ) {
+			case 'sent':         return 'success';
+			case 'sent_partial':
+			case 'needs_review': return 'warning';
+			case 'failed':       return 'error';
+			case 'sending':
+			case 'preparing':    return 'info';
+			case 'scheduled':    return 'warning';
+			default:             return 'secondary';
+		}
+	}
+
+	public static function mail_status_label( string $status ): string {
+		$map = [
+			'queued'     => __( 'Queued', 'oikode-newsletter' ),
+			'processing' => __( 'Processing', 'oikode-newsletter' ),
+			'sent'       => __( 'Sent', 'oikode-newsletter' ),
+			'failed'     => __( 'Failed', 'oikode-newsletter' ),
+			'uncertain'  => __( 'Uncertain', 'oikode-newsletter' ),
+			'skipped'    => __( 'Skipped', 'oikode-newsletter' ),
+			'bounced'    => __( 'Bounced', 'oikode-newsletter' ),
+		];
+		return $map[ $status ] ?? $status;
+	}
+
+	public static function mail_badge_class( string $status ): string {
+		switch ( $status ) {
+			case 'sent':                  return 'success';
+			case 'failed':
+			case 'bounced':               return 'error';
+			case 'uncertain':             return 'warning';
+			case 'processing':            return 'info';
+			default:                      return 'secondary';
+		}
 	}
 }

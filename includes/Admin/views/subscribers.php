@@ -1,6 +1,6 @@
 <?php
 /**
- * View: Abonnenten — Liste mit Suche, Status-/Gruppen-Filter, Löschen.
+ * View: Abonnenten — Liste mit Suche/Filtern + Anlegen/Bearbeiten.
  */
 
 namespace Oikode\Newsletter\Admin;
@@ -11,20 +11,84 @@ use Oikode\Newsletter\Storage\GroupRepository;
 
 defined( 'ABSPATH' ) || exit;
 
+$edit_id = absint( $_GET['edit'] ?? 0 );
+$is_new  = ! empty( $_GET['new'] );
+$edit    = $edit_id ? SubscriberRepository::get( $edit_id ) : null;
+$groups  = GroupRepository::list();
+$base    = admin_url( 'admin.php?page=' . Menu::SLUG_SUBS );
+
+if ( $edit || $is_new ) :
+	$sub_groups = $edit ? SubscriberRepository::group_ids( (int) $edit->id ) : [];
+	?>
+<div class="ok-section-header">
+	<h2><?php echo $edit ? esc_html__( 'Edit subscriber', 'oikode-newsletter' ) : esc_html__( 'New subscriber', 'oikode-newsletter' ); ?></h2>
+	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
+</div>
+
+<div class="ok-card">
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php wp_nonce_field( 'oknl_save_subscriber' ); ?>
+		<input type="hidden" name="action" value="oknl_save_subscriber">
+		<input type="hidden" name="id" value="<?php echo (int) ( $edit->id ?? 0 ); ?>">
+		<table class="ok-form-table">
+			<tr>
+				<th scope="row"><label for="oknl-sub-email"><?php esc_html_e( 'Email', 'oikode-newsletter' ); ?> *</label></th>
+				<td><input type="email" id="oknl-sub-email" name="email" class="ok-form-input" required value="<?php echo esc_attr( $edit->email ?? '' ); ?>"></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="oknl-sub-fn"><?php esc_html_e( 'First name', 'oikode-newsletter' ); ?></label></th>
+				<td><input type="text" id="oknl-sub-fn" name="first_name" class="ok-form-input" value="<?php echo esc_attr( $edit->first_name ?? '' ); ?>"></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="oknl-sub-ln"><?php esc_html_e( 'Last name', 'oikode-newsletter' ); ?></label></th>
+				<td><input type="text" id="oknl-sub-ln" name="last_name" class="ok-form-input" value="<?php echo esc_attr( $edit->last_name ?? '' ); ?>"></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="oknl-sub-status"><?php esc_html_e( 'Status', 'oikode-newsletter' ); ?></label></th>
+				<td>
+					<select id="oknl-sub-status" name="status" class="ok-form-select">
+						<?php foreach ( [ 'pending', 'active', 'unsubscribed', 'bounced' ] as $st ) : ?>
+							<option value="<?php echo esc_attr( $st ); ?>" <?php selected( $edit->status ?? 'active', $st ); ?>><?php echo esc_html( Subscriber::status_label( $st ) ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description"><?php esc_html_e( '"active" = confirmed double opt-in.', 'oikode-newsletter' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Groups', 'oikode-newsletter' ); ?></th>
+				<td>
+					<?php if ( ! $groups ) : ?>
+						<em><?php esc_html_e( 'No groups yet.', 'oikode-newsletter' ); ?></em>
+					<?php endif; ?>
+					<?php foreach ( $groups as $g ) : ?>
+						<label style="display:block;margin:2px 0;"><input type="checkbox" name="group_ids[]" value="<?php echo (int) $g->id; ?>" <?php checked( in_array( (int) $g->id, $sub_groups, true ) ); ?>> <?php echo esc_html( $g->name ); ?></label>
+					<?php endforeach; ?>
+				</td>
+			</tr>
+		</table>
+		<p>
+			<button type="submit" class="ok-btn ok-btn-primary"><?php esc_html_e( 'Save', 'oikode-newsletter' ); ?></button>
+			<a class="ok-btn ok-btn-secondary" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Cancel', 'oikode-newsletter' ); ?></a>
+		</p>
+	</form>
+</div>
+	<?php
+	return;
+endif;
+
 $args = [
 	'status'   => sanitize_key( $_GET['status'] ?? '' ) ?: null,
 	'group_id' => absint( $_GET['group_id'] ?? 0 ) ?: null,
 	'search'   => sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) ?: null,
 	'limit'    => 100,
 ];
-$subs   = SubscriberRepository::list( $args );
-$total  = SubscriberRepository::count( $args );
-$groups = GroupRepository::list();
-$base   = admin_url( 'admin.php?page=' . Menu::SLUG_SUBS );
+$subs  = SubscriberRepository::list( $args );
+$total = SubscriberRepository::count( $args );
 ?>
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></h2>
 	<p class="ok-section-description"><?php echo esc_html( sprintf( /* translators: %d: count */ __( '%d entries', 'oikode-newsletter' ), $total ) ); ?></p>
+	<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New subscriber', 'oikode-newsletter' ); ?></a>
 </div>
 
 <div class="ok-card">
@@ -49,7 +113,7 @@ $base   = admin_url( 'admin.php?page=' . Menu::SLUG_SUBS );
 	<?php if ( ! $subs ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No subscribers found.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
-	<table class="wp-list-table widefat striped">
+	<table class="ok-table">
 		<thead><tr>
 			<th><?php esc_html_e( 'Email', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th>
@@ -60,18 +124,19 @@ $base   = admin_url( 'admin.php?page=' . Menu::SLUG_SUBS );
 		</tr></thead>
 		<tbody>
 		<?php foreach ( $subs as $sub ) :
-			$gids  = SubscriberRepository::group_ids( (int) $sub->id );
+			$gids   = SubscriberRepository::group_ids( (int) $sub->id );
 			$gnames = [];
 			foreach ( $gids as $gid ) { $g = GroupRepository::get( $gid ); if ( $g ) { $gnames[] = $g->name; } }
 			?>
 			<tr>
-				<td><?php echo esc_html( $sub->email ); ?></td>
+				<td><a href="<?php echo esc_url( $base . '&edit=' . (int) $sub->id ); ?>"><strong><?php echo esc_html( $sub->email ); ?></strong></a></td>
 				<td><?php echo esc_html( trim( $sub->first_name . ' ' . $sub->last_name ) ?: '—' ); ?></td>
 				<td><span class="ok-badge ok-badge-<?php echo 'active' === $sub->status ? 'success' : ( 'pending' === $sub->status ? 'warning' : 'secondary' ); ?>"><?php echo esc_html( Subscriber::status_label( $sub->status ) ); ?></span></td>
 				<td><?php echo esc_html( implode( ', ', $gnames ) ?: '—' ); ?></td>
 				<td><?php echo esc_html( $sub->created_at ); ?></td>
 				<td>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete?', 'oikode-newsletter' ) ); ?>');">
+					<a class="ok-btn ok-btn-small ok-btn-secondary" href="<?php echo esc_url( $base . '&edit=' . (int) $sub->id ); ?>"><?php esc_html_e( 'Edit', 'oikode-newsletter' ); ?></a>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete?', 'oikode-newsletter' ) ); ?>');">
 						<?php wp_nonce_field( 'oknl_delete_subscriber' ); ?>
 						<input type="hidden" name="action" value="oknl_delete_subscriber">
 						<input type="hidden" name="id" value="<?php echo (int) $sub->id; ?>">

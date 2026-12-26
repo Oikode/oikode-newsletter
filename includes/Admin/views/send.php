@@ -1,58 +1,189 @@
 <?php
 /**
- * View: Newsletter senden — Kampagnen-Anlage (Versand folgt in Phase B).
+ * View: Newsletter — Kampagnen-Liste + Editor (Entwurf, Senden, Planen).
  */
 
 namespace Oikode\Newsletter\Admin;
 
-use Oikode\Newsletter\Storage\TemplateRepository;
+use Oikode\Newsletter\Settings;
+use Oikode\Newsletter\Storage\CampaignRepository;
 use Oikode\Newsletter\Storage\GroupRepository;
+use Oikode\Newsletter\Storage\SubscriberRepository;
+use Oikode\Newsletter\Storage\TemplateRepository;
 
 defined( 'ABSPATH' ) || exit;
 
-$templates = TemplateRepository::list();
-$groups    = GroupRepository::list();
-?>
+$base        = admin_url( 'admin.php?page=' . Menu::SLUG_SEND );
+$edit_id     = absint( $_GET['edit'] ?? 0 );
+$is_new      = ! empty( $_GET['new'] );
+$templates   = TemplateRepository::list();
+$groups      = GroupRepository::list();
+$total_active = SubscriberRepository::count( [ 'status' => 'active' ] );
+
+/* ── EDITOR ─────────────────────────────────────────────────────────────── */
+if ( $edit_id || $is_new ) :
+	$draft = $edit_id ? CampaignRepository::get( $edit_id ) : null;
+	if ( $edit_id && ! $draft ) {
+		echo '<div class="ok-notice ok-notice-error">' . esc_html__( 'Campaign not found.', 'oikode-newsletter' ) . '</div>';
+		return;
+	}
+	$tpl_id    = $draft ? (int) $draft->template_id : absint( $_GET['tpl'] ?? 0 );
+	$group_sel = $draft ? CampaignRepository::group_ids( $draft ) : null;
+	$subject   = $draft->subject ?? '';
+	$from_name = $draft->sender_name ?? ( Settings::get( 'mail_from_name' ) ?: get_bloginfo( 'name' ) );
+	$from_mail = $draft->sender_email ?? ( Settings::get( 'mail_from_email' ) ?: get_option( 'admin_email' ) );
+	$content   = $draft->content_html ?? '';
+	$sched     = $draft->scheduled_at ?? '';
+	?>
 <div class="ok-section-header">
-	<h2><?php esc_html_e( 'Newsletter', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><?php esc_html_e( 'Create and schedule campaigns. Sending requires the mail queue (next build phase).', 'oikode-newsletter' ); ?></p>
+	<h2><?php echo $draft ? esc_html__( 'Edit campaign', 'oikode-newsletter' ) : esc_html__( 'New newsletter', 'oikode-newsletter' ); ?></h2>
+	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
 </div>
 
 <div class="ok-card">
-	<h3><?php esc_html_e( 'New campaign', 'oikode-newsletter' ); ?></h3>
-	<?php if ( ! $templates ) : ?>
-		<p class="ok-empty"><?php esc_html_e( 'Create a mail template first.', 'oikode-newsletter' ); ?></p>
-	<?php else : ?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php wp_nonce_field( 'oknl_save_campaign' ); ?>
 		<input type="hidden" name="action" value="oknl_save_campaign">
+		<input type="hidden" name="id" value="<?php echo (int) ( $draft->id ?? 0 ); ?>">
 		<table class="ok-form-table">
 			<tr>
-				<th scope="row"><label for="oknl-tpl"><?php esc_html_e( 'Template', 'oikode-newsletter' ); ?></label></th>
+				<th scope="row"><label for="oknl-c-tpl"><?php esc_html_e( 'Template', 'oikode-newsletter' ); ?></label></th>
 				<td>
-					<select id="oknl-tpl" name="template_id">
+					<select id="oknl-c-tpl" name="template_id" class="ok-form-select">
+						<option value="0"><?php esc_html_e( 'No template (own design)', 'oikode-newsletter' ); ?></option>
 						<?php foreach ( $templates as $t ) : ?>
-							<option value="<?php echo (int) $t->id; ?>"><?php echo esc_html( $t->name ); ?></option>
+							<option value="<?php echo (int) $t->id; ?>" <?php selected( $tpl_id, $t->id ); ?>><?php echo esc_html( $t->name ); ?></option>
 						<?php endforeach; ?>
 					</select>
+					<p class="description"><?php esc_html_e( 'Optional. A template provides the layout; your content is placed at {{mail_content}}.', 'oikode-newsletter' ); ?></p>
 				</td>
 			</tr>
 			<tr>
-				<th scope="row"><?php esc_html_e( 'Groups', 'oikode-newsletter' ); ?></th>
+				<th scope="row"><?php esc_html_e( 'Recipients', 'oikode-newsletter' ); ?></th>
 				<td>
-					<label><input type="checkbox" name="groups_all" value="1" checked> <?php esc_html_e( 'All active subscribers', 'oikode-newsletter' ); ?></label><br>
+					<label style="display:block;margin:2px 0;">
+						<input type="checkbox" name="groups_all" value="1" <?php checked( null === $group_sel || [] === $group_sel ); ?>>
+						<strong><?php printf( esc_html__( 'All (%d active)', 'oikode-newsletter' ), $total_active ); ?></strong>
+					</label>
 					<?php foreach ( $groups as $g ) : ?>
-						<label><input type="checkbox" name="group_ids[]" value="<?php echo (int) $g->id; ?>"> <?php echo esc_html( $g->name ); ?> (<?php echo (int) $g->subscriber_count; ?>)</label><br>
+						<label style="display:block;margin:2px 0;">
+							<input type="checkbox" name="group_ids[]" value="<?php echo (int) $g->id; ?>" <?php checked( is_array( $group_sel ) && in_array( (int) $g->id, $group_sel, true ) ); ?>>
+							<?php echo esc_html( $g->name ); ?> (<?php echo (int) $g->subscriber_count; ?>)
+						</label>
 					<?php endforeach; ?>
+					<p class="description"><?php esc_html_e( 'Without a selection, the newsletter goes to all active subscribers. Subscribers in multiple groups receive it only once.', 'oikode-newsletter' ); ?></p>
 				</td>
 			</tr>
 			<tr>
-				<th scope="row"><label for="oknl-sched"><?php esc_html_e( 'Schedule', 'oikode-newsletter' ); ?></label></th>
-				<td><input type="datetime-local" id="oknl-sched" name="scheduled_at">
-					<p class="description"><?php esc_html_e( 'Empty = queue immediately.', 'oikode-newsletter' ); ?></p></td>
+				<th scope="row"><label for="oknl-c-subject"><?php esc_html_e( 'Subject', 'oikode-newsletter' ); ?> *</label></th>
+				<td><input type="text" id="oknl-c-subject" name="subject" class="ok-form-input" required value="<?php echo esc_attr( $subject ); ?>"></td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Sender', 'oikode-newsletter' ); ?></th>
+				<td>
+					<input type="text" name="sender_name" class="ok-form-input" style="max-width:220px" placeholder="<?php esc_attr_e( 'Name', 'oikode-newsletter' ); ?>" value="<?php echo esc_attr( $from_name ); ?>">
+					<input type="email" name="sender_email" class="ok-form-input" style="max-width:220px" placeholder="<?php esc_attr_e( 'Email', 'oikode-newsletter' ); ?>" value="<?php echo esc_attr( $from_mail ); ?>">
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="oknl-c-content"><?php esc_html_e( 'Content (HTML)', 'oikode-newsletter' ); ?> *</label></th>
+				<td>
+					<textarea id="oknl-c-content" name="content_html" class="ok-form-input" rows="14" style="max-width:720px;font-family:monospace"><?php echo esc_textarea( $content ); ?></textarea>
+					<p class="description"><?php esc_html_e( 'Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}. A visual editor will be added in a later phase.', 'oikode-newsletter' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="oknl-c-sched"><?php esc_html_e( 'Schedule', 'oikode-newsletter' ); ?></label></th>
+				<td>
+					<input type="datetime-local" id="oknl-c-sched" name="scheduled_at" value="<?php echo esc_attr( $sched ? str_replace( ' ', 'T', substr( $sched, 0, 16 ) ) : '' ); ?>">
+					<p class="description"><?php esc_html_e( 'Only used for „Schedule". „Send now" queues immediately.', 'oikode-newsletter' ); ?></p>
+				</td>
 			</tr>
 		</table>
-		<p><button type="submit" class="ok-btn ok-btn-primary"><?php esc_html_e( 'Queue campaign', 'oikode-newsletter' ); ?></button></p>
+		<p>
+			<button type="submit" name="mode" value="draft" class="ok-btn ok-btn-secondary"><?php esc_html_e( 'Save draft', 'oikode-newsletter' ); ?></button>
+			<button type="submit" name="mode" value="schedule" class="ok-btn ok-btn-secondary"><?php esc_html_e( 'Schedule', 'oikode-newsletter' ); ?></button>
+			<button type="submit" name="mode" value="send" class="ok-btn ok-btn-primary" onclick="return confirm('<?php echo esc_js( __( 'Queue this newsletter for all selected recipients now?', 'oikode-newsletter' ) ); ?>');"><?php esc_html_e( 'Send now', 'oikode-newsletter' ); ?></button>
+		</p>
 	</form>
+</div>
+
+<div class="ok-card">
+	<h3><?php esc_html_e( 'Test mail', 'oikode-newsletter' ); ?></h3>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ok-filters">
+		<?php wp_nonce_field( 'oknl_campaign_test' ); ?>
+		<input type="hidden" name="action" value="oknl_campaign_test">
+		<input type="hidden" name="template_id" value="<?php echo (int) $tpl_id; ?>">
+		<input type="email" name="test_email" class="ok-form-input" style="max-width:280px" placeholder="<?php esc_attr_e( 'test@example.org', 'oikode-newsletter' ); ?>" required>
+		<button class="ok-btn ok-btn-secondary" type="submit"><?php esc_html_e( 'Send test mail', 'oikode-newsletter' ); ?></button>
+	</form>
+	<p class="description"><?php esc_html_e( 'Sends the saved campaign content (or template) to a single address.', 'oikode-newsletter' ); ?></p>
+</div>
+	<?php
+	return;
+endif;
+
+/* ── LISTE ──────────────────────────────────────────────────────────────── */
+$campaigns = CampaignRepository::list( 100 );
+?>
+<div class="ok-section-header">
+	<h2><?php esc_html_e( 'Newsletter', 'oikode-newsletter' ); ?></h2>
+	<p class="ok-section-description"><?php esc_html_e( 'Newsletter issues with content, recipients and delivery status. Reusable designs live under Templates.', 'oikode-newsletter' ); ?></p>
+	<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New newsletter', 'oikode-newsletter' ); ?></a>
+</div>
+
+<div class="ok-card">
+	<?php if ( ! $campaigns ) : ?>
+		<p class="ok-empty"><?php esc_html_e( 'No newsletters yet.', 'oikode-newsletter' ); ?></p>
+	<?php else : ?>
+	<table class="ok-table">
+		<thead><tr>
+			<th><?php esc_html_e( 'Subject', 'oikode-newsletter' ); ?></th>
+			<th><?php esc_html_e( 'Template', 'oikode-newsletter' ); ?></th>
+			<th><?php esc_html_e( 'Recipients', 'oikode-newsletter' ); ?></th>
+			<th><?php esc_html_e( 'Status', 'oikode-newsletter' ); ?></th>
+			<th><?php esc_html_e( 'Date', 'oikode-newsletter' ); ?></th>
+			<th></th>
+		</tr></thead>
+		<tbody>
+		<?php foreach ( $campaigns as $c ) :
+			$label = CampaignRepository::group_label( $c );
+			$date  = 'scheduled' === $c->status && $c->scheduled_at ? $c->scheduled_at : $c->created_at;
+			?>
+			<tr>
+				<td>
+					<?php if ( 'draft' === $c->status ) : ?>
+						<a href="<?php echo esc_url( $base . '&edit=' . (int) $c->id ); ?>"><strong><?php echo esc_html( $c->subject ?: __( '(no subject)', 'oikode-newsletter' ) ); ?></strong></a>
+					<?php else : ?>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_HISTORY . '&campaign=' . (int) $c->id ) ); ?>"><strong><?php echo esc_html( $c->subject ?: '—' ); ?></strong></a>
+					<?php endif; ?>
+				</td>
+				<td><?php echo esc_html( $c->template_name ?: '—' ); ?></td>
+				<td><?php echo '' !== $label ? esc_html( $label ) : '<em>' . esc_html__( 'All', 'oikode-newsletter' ) . '</em>'; ?><?php echo $c->recipient_count ? ' (' . (int) $c->recipient_count . ')' : ''; ?></td>
+				<td><span class="ok-badge ok-badge-<?php echo esc_attr( Menu::campaign_badge_class( $c->status ) ); ?>"><?php echo esc_html( Menu::campaign_status_label( $c->status ) ); ?></span></td>
+				<td><?php echo esc_html( $date ); ?></td>
+				<td>
+					<?php if ( 'draft' === $c->status ) : ?>
+						<a class="ok-btn ok-btn-small ok-btn-secondary" href="<?php echo esc_url( $base . '&edit=' . (int) $c->id ); ?>"><?php esc_html_e( 'Edit', 'oikode-newsletter' ); ?></a>
+					<?php endif; ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline">
+						<?php wp_nonce_field( 'oknl_duplicate_campaign' ); ?>
+						<input type="hidden" name="action" value="oknl_duplicate_campaign">
+						<input type="hidden" name="id" value="<?php echo (int) $c->id; ?>">
+						<button class="ok-btn ok-btn-small ok-btn-secondary" type="submit" title="<?php esc_attr_e( 'Copy as new draft', 'oikode-newsletter' ); ?>"><?php esc_html_e( 'Duplicate', 'oikode-newsletter' ); ?></button>
+					</form>
+					<?php if ( 'draft' === $c->status ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete?', 'oikode-newsletter' ) ); ?>');">
+							<?php wp_nonce_field( 'oknl_delete_campaign' ); ?>
+							<input type="hidden" name="action" value="oknl_delete_campaign">
+							<input type="hidden" name="id" value="<?php echo (int) $c->id; ?>">
+							<button class="ok-btn ok-btn-small ok-btn-danger" type="submit"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></button>
+						</form>
+					<?php endif; ?>
+				</td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
 	<?php endif; ?>
 </div>
