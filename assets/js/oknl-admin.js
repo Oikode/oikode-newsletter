@@ -18,7 +18,7 @@
 		var tab = e.target.closest( '[data-oknl-tab]' );
 		if ( tab ) {
 			e.preventDefault();
-			var scope = tab.closest( '.oknl-ed-sublayout' );
+			var scope = tab.closest( '.oknl-ed-sublayout' ) || tab.closest( '[data-oknl-tabscope]' );
 			if ( scope ) {
 				scope.querySelectorAll( '[data-oknl-tab]' ).forEach( function ( b ) {
 					b.classList.toggle( 'is-active', b === tab );
