@@ -1528,3 +1528,6 @@ msgstr ""
 msgid "Signup & unsubscribe form selectable in the newsletter settings."
 msgstr ""
 
+msgid "Oikode Plugins"
+msgstr ""
+

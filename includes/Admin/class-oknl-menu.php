@@ -18,7 +18,7 @@ final class Menu {
 	const SLUG_HISTORY    = 'oikode-newsletter-history';
 	const SLUG_MIGRATE    = 'oikode-newsletter-migrate';
 	const SLUG_SETTINGS   = 'oikode-newsletter-settings';
-	const SLUG_ADDONS     = 'oikode-newsletter-addons';
+	const SLUG_PLUGINS    = 'oikode-newsletter-plugins';
 
 	const PAGES = [
 		self::SLUG           => 'dashboard',
@@ -29,7 +29,7 @@ final class Menu {
 		self::SLUG_HISTORY   => 'history',
 		self::SLUG_MIGRATE   => 'migrate',
 		self::SLUG_SETTINGS  => 'settings',
-		self::SLUG_ADDONS    => 'addons',
+		self::SLUG_PLUGINS   => 'plugins',
 	];
 
 	public static function register(): void {
@@ -72,7 +72,7 @@ final class Menu {
 		add_submenu_page( self::SLUG, __( 'History', 'oikode-newsletter' ), __( 'History', 'oikode-newsletter' ), 'manage_options', self::SLUG_HISTORY, [ self::class, 'render' ] );
 		add_submenu_page( self::SLUG, __( 'Migration', 'oikode-newsletter' ), __( 'Migration', 'oikode-newsletter' ), 'manage_options', self::SLUG_MIGRATE, [ self::class, 'render' ] );
 		add_submenu_page( self::SLUG, __( 'Settings', 'oikode-newsletter' ), __( 'Settings', 'oikode-newsletter' ), 'manage_options', self::SLUG_SETTINGS, [ self::class, 'render' ] );
-		add_submenu_page( self::SLUG, __( 'Addons', 'oikode-newsletter' ), __( 'Addons', 'oikode-newsletter' ), 'manage_options', self::SLUG_ADDONS, [ self::class, 'render' ] );
+		add_submenu_page( self::SLUG, __( 'Oikode Plugins', 'oikode-newsletter' ), __( 'Oikode Plugins', 'oikode-newsletter' ), 'manage_options', self::SLUG_PLUGINS, [ self::class, 'render' ] );
 	}
 
 	public static function assets(): void {

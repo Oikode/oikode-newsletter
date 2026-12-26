@@ -54,7 +54,7 @@ $oknl_card = function ( string $key, array $a ) use ( $oknl_ad ) {
 ?>
 
 <?php
-$ok_page_title = __( 'Addons', 'oikode-newsletter' );
+$ok_page_title = __( 'Oikode Plugins', 'oikode-newsletter' );
 $ok_page_desc  = __( 'Other Oikode plugins – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active.', 'oikode-newsletter' );
 ?>
 
