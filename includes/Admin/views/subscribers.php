@@ -17,38 +17,33 @@ $edit    = $edit_id ? SubscriberRepository::get( $edit_id ) : null;
 $groups  = GroupRepository::list();
 $base    = admin_url( 'admin.php?page=' . Menu::SLUG_SUBS );
 
-if ( $edit || $is_new ) :
-	$sub_groups = $edit ? SubscriberRepository::group_ids( (int) $edit->id ) : [];
+$render_form = static function ( ?object $sub ) use ( $groups, $base ) {
+	$sub_groups = $sub ? SubscriberRepository::group_ids( (int) $sub->id ) : [];
 	?>
-<div class="ok-section-header">
-	<h2><?php echo $edit ? esc_html__( 'Edit subscriber', 'oikode-newsletter' ) : esc_html__( 'New subscriber', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
-</div>
-
-<div class="ok-card">
+<div class="ok-card" id="oknl-subscriber-form">
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php wp_nonce_field( 'oknl_save_subscriber' ); ?>
 		<input type="hidden" name="action" value="oknl_save_subscriber">
-		<input type="hidden" name="id" value="<?php echo (int) ( $edit->id ?? 0 ); ?>">
+		<input type="hidden" name="id" value="<?php echo (int) ( $sub->id ?? 0 ); ?>">
 		<table class="ok-form-table">
 			<tr>
 				<th scope="row"><label for="oknl-sub-email"><?php esc_html_e( 'Email', 'oikode-newsletter' ); ?> *</label></th>
-				<td><input type="email" id="oknl-sub-email" name="email" class="ok-form-input" required value="<?php echo esc_attr( $edit->email ?? '' ); ?>"></td>
+				<td><input type="email" id="oknl-sub-email" name="email" class="ok-form-input" required value="<?php echo esc_attr( $sub->email ?? '' ); ?>"></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="oknl-sub-fn"><?php esc_html_e( 'First name', 'oikode-newsletter' ); ?></label></th>
-				<td><input type="text" id="oknl-sub-fn" name="first_name" class="ok-form-input" value="<?php echo esc_attr( $edit->first_name ?? '' ); ?>"></td>
+				<td><input type="text" id="oknl-sub-fn" name="first_name" class="ok-form-input" value="<?php echo esc_attr( $sub->first_name ?? '' ); ?>"></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="oknl-sub-ln"><?php esc_html_e( 'Last name', 'oikode-newsletter' ); ?></label></th>
-				<td><input type="text" id="oknl-sub-ln" name="last_name" class="ok-form-input" value="<?php echo esc_attr( $edit->last_name ?? '' ); ?>"></td>
+				<td><input type="text" id="oknl-sub-ln" name="last_name" class="ok-form-input" value="<?php echo esc_attr( $sub->last_name ?? '' ); ?>"></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="oknl-sub-status"><?php esc_html_e( 'Status', 'oikode-newsletter' ); ?></label></th>
 				<td>
 					<select id="oknl-sub-status" name="status" class="ok-form-select">
 						<?php foreach ( [ 'pending', 'active', 'unsubscribed', 'bounced' ] as $st ) : ?>
-							<option value="<?php echo esc_attr( $st ); ?>" <?php selected( $edit->status ?? 'active', $st ); ?>><?php echo esc_html( Subscriber::status_label( $st ) ); ?></option>
+							<option value="<?php echo esc_attr( $st ); ?>" <?php selected( $sub->status ?? 'active', $st ); ?>><?php echo esc_html( Subscriber::status_label( $st ) ); ?></option>
 						<?php endforeach; ?>
 					</select>
 					<p class="description"><?php esc_html_e( '"active" = confirmed double opt-in.', 'oikode-newsletter' ); ?></p>
@@ -73,6 +68,16 @@ if ( $edit || $is_new ) :
 	</form>
 </div>
 	<?php
+};
+
+if ( $edit ) :
+	?>
+<div class="ok-section-header">
+	<h2><?php esc_html_e( 'Edit subscriber', 'oikode-newsletter' ); ?></h2>
+	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
+</div>
+	<?php
+	$render_form( $edit );
 	return;
 endif;
 
@@ -88,8 +93,12 @@ $total = SubscriberRepository::count( $args );
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></h2>
 	<p class="ok-section-description"><?php echo esc_html( sprintf( /* translators: %d: count */ __( '%d entries', 'oikode-newsletter' ), $total ) ); ?></p>
-	<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New subscriber', 'oikode-newsletter' ); ?></a>
+	<a class="ok-btn <?php echo $is_new ? 'ok-btn-secondary' : 'ok-btn-primary'; ?>" href="<?php echo esc_url( $is_new ? $base : $base . '&new=1' ); ?>"><?php echo $is_new ? esc_html__( 'Close', 'oikode-newsletter' ) : esc_html__( 'New subscriber', 'oikode-newsletter' ); ?></a>
 </div>
+
+<?php if ( $is_new ) : ?>
+	<?php $render_form( null ); ?>
+<?php endif; ?>
 
 <div class="ok-card ok-card-wide">
 	<form method="get" class="ok-filters">
