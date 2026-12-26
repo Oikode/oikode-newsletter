@@ -82,7 +82,11 @@ final class Menu {
 		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_save_settings' ) ) {
 			wp_die( 'Forbidden' );
 		}
+		$old_interval = (int) \Oikode\Newsletter\Settings::get( 'cron_interval' );
 		\Oikode\Newsletter\Settings::save( wp_unslash( $_POST['oknl'] ?? [] ) );
+		if ( (int) \Oikode\Newsletter\Settings::get( 'cron_interval' ) !== $old_interval ) {
+			\Oikode\Newsletter\Plugin::reschedule_queue_cron();
+		}
 		$section = sanitize_key( $_POST['oknl_section'] ?? '' );
 		self::back( self::SLUG_SETTINGS, '&saved=1' . ( $section ? '&section=' . $section : '' ) );
 	}

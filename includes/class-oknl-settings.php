@@ -25,6 +25,8 @@ final class Settings {
 		// Versand-Queue
 		'cron_interval'    => 5,              // Minuten
 		'cron_batch_size'  => 20,
+		// Tracking
+		'tracking_enabled' => 1,
 		// Bounce
 		'bounce_enabled'   => 0,
 		'bounce_host'      => '',
@@ -32,6 +34,8 @@ final class Settings {
 		'bounce_user'      => '',
 		'bounce_pass'      => '',
 		'bounce_mailbox'   => 'INBOX',
+		'bounce_secure'    => 'ssl',          // ssl|tls|none
+		'bounce_delete'    => 1,
 		// Deinstallation
 		'delete_data'      => 0,
 	];
@@ -58,12 +62,15 @@ final class Settings {
 			'smtp_secure'     => in_array( $in['smtp_secure'], [ 'tls', 'ssl', 'none' ], true ) ? $in['smtp_secure'] : 'tls',
 			'cron_interval'   => max( 1, min( 60, absint( $in['cron_interval'] ?? 5 ) ) ),
 			'cron_batch_size' => max( 1, min( 500, absint( $in['cron_batch_size'] ?? 20 ) ) ),
+			'tracking_enabled' => ! empty( $in['tracking_enabled'] ) ? 1 : 0,
 			'bounce_enabled'  => ! empty( $in['bounce_enabled'] ) ? 1 : 0,
 			'bounce_host'     => sanitize_text_field( $in['bounce_host'] ?? '' ),
 			'bounce_port'     => absint( $in['bounce_port'] ?? 993 ),
 			'bounce_user'     => sanitize_text_field( $in['bounce_user'] ?? '' ),
 			'bounce_pass'     => (string) ( $in['bounce_pass'] ?? '' ),
 			'bounce_mailbox'  => sanitize_text_field( $in['bounce_mailbox'] ?? 'INBOX' ) ?: 'INBOX',
+			'bounce_secure'   => in_array( $in['bounce_secure'], [ 'ssl', 'tls', 'none' ], true ) ? $in['bounce_secure'] : 'ssl',
+			'bounce_delete'   => ! empty( $in['bounce_delete'] ) ? 1 : 0,
 			'delete_data'     => ! empty( $in['delete_data'] ) ? 1 : 0,
 		];
 		update_option( self::OPTION, $out );

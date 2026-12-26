@@ -47,6 +47,10 @@ require_once OKNL_DIR . 'includes/Lifecycle/class-oknl-activator.php';
 require_once OKNL_DIR . 'includes/class-oknl-plugin.php';
 
 register_activation_hook( __FILE__, [ 'Oikode\\Newsletter\\Lifecycle\\Activator', 'run' ] );
+register_deactivation_hook( __FILE__, function () {
+	wp_clear_scheduled_hook( 'oknl_mail_queue_cron' );
+	wp_clear_scheduled_hook( 'oknl_bounce_check_cron' );
+} );
 
 add_action( 'plugins_loaded', function () {
 	load_plugin_textdomain( 'oikode-newsletter', false, dirname( OKNL_BASENAME ) . '/languages' );
