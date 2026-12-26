@@ -83,6 +83,7 @@ final class Menu {
 				'blockTypes'    => self::block_types(),
 				'i18n'          => [
 					'blocks'        => __( 'Blocks', 'oikode-newsletter' ),
+					'content'       => __( 'Content', 'oikode-newsletter' ),
 					'preview'       => __( 'Preview', 'oikode-newsletter' ),
 					'dropHere'      => __( 'Click a block type or drag it here.', 'oikode-newsletter' ),
 					'delete'        => __( 'Delete', 'oikode-newsletter' ),

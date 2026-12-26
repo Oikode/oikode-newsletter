@@ -105,11 +105,6 @@
 						box.dataset.html = html;
 						box.innerHTML = html;
 					} );
-					var frame = mount.querySelector( '.oknl-ed-docpreview iframe' );
-					if ( frame && frame.dataset.html !== res.data.doc ) {
-						frame.dataset.html = res.data.doc;
-						frame.srcdoc = res.data.doc;
-					}
 				} );
 		}, 300 );
 
@@ -144,17 +139,33 @@
 		}
 
 		/* ---- Canvas ---- */
+		/* Gesamt-Vorschau als eigene Seite (neuer Tab, aktueller Editor-Stand). */
+		function openPreview() {
+			var w = window.open( 'about:blank', '_blank' );
+			var fd = new FormData();
+			fd.append( 'action', 'oknl_render_blocks' );
+			fd.append( 'nonce', data.nonce );
+			fd.append( 'payload', JSON.stringify( { blocks: state.blocks, styles: state.styles } ) );
+			fetch( data.ajaxurl, { method: 'POST', credentials: 'same-origin', body: fd } )
+				.then( function ( r ) { return r.json(); } )
+				.then( function ( res ) {
+					if ( ! res.success || ! w ) { return; }
+					w.document.open();
+					w.document.write( res.data.doc );
+					w.document.close();
+				} );
+		}
+
 		function renderCanvas() {
 			var box = el( 'div', 'oknl-ed-canvas' );
 
 			var phead = el( 'div', 'oknl-ed-chead' );
-			phead.appendChild( el( 'span', 'oknl-ed-ctitle', esc( T.preview || 'Preview' ) ) );
+			phead.appendChild( el( 'span', 'oknl-ed-ctitle', esc( T.content || 'Content' ) ) );
+			var pv = el( 'button', 'oknl-ed-mini', esc( T.preview || 'Preview' ) );
+			pv.type = 'button';
+			pv.addEventListener( 'click', openPreview );
+			phead.appendChild( pv );
 			box.appendChild( phead );
-			var docWrap = el( 'div', 'oknl-ed-docpreview' );
-			var frame = el( 'iframe' );
-			frame.setAttribute( 'sandbox', '' );
-			docWrap.appendChild( frame );
-			box.appendChild( docWrap );
 
 			var list = el( 'div', 'oknl-ed-flist' );
 			if ( ! state.blocks.length ) {
