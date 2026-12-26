@@ -749,7 +749,7 @@
 				ofl.value = 0;
 				if ( 0 === parseInt( obj.width, 10 ) && null != obj.width ) { ofl.selected = true; }
 				input.appendChild( ofl );
-				input.addEventListener( 'change', function () { obj.width = parseInt( input.value, 10 ); changed(); } );
+				input.addEventListener( 'change', function () { obj.width = parseInt( input.value, 10 ); changed(); render(); } );
 				return propWrap( key, input );
 			}
 			if ( 'url' === key && 'image' === obj.type ) {
@@ -777,7 +777,7 @@
 					if ( String( obj[ key ] ) === v ) { op.selected = true; }
 					input.appendChild( op );
 				} );
-				input.addEventListener( 'change', function () { obj[ key ] = input.value; changed(); } );
+				input.addEventListener( 'change', function () { obj[ key ] = input.value; changed(); render(); } );
 				return propWrap( key, input );
 			}
 			if ( 'links' === key ) {
@@ -824,7 +824,7 @@
 					if ( String( b.block_width || 100 ) === String( v ) ) { op.selected = true; }
 					sel.appendChild( op );
 				} );
-				sel.addEventListener( 'change', function () { b.block_width = parseInt( sel.value, 10 ); changed(); } );
+				sel.addEventListener( 'change', function () { b.block_width = parseInt( sel.value, 10 ); changed(); render(); } );
 				body.appendChild( propWrap( 'block_width', sel ) );
 			}
 			return body;
