@@ -16,6 +16,7 @@ final class Menu {
 	const SLUG_TEMPLATES  = 'oikode-newsletter-templates';
 	const SLUG_SEND       = 'oikode-newsletter-send';
 	const SLUG_HISTORY    = 'oikode-newsletter-history';
+	const SLUG_MIGRATE    = 'oikode-newsletter-migrate';
 	const SLUG_SETTINGS   = 'oikode-newsletter-settings';
 
 	const PAGES = [
@@ -25,6 +26,7 @@ final class Menu {
 		self::SLUG_TEMPLATES => 'templates',
 		self::SLUG_SEND      => 'send',
 		self::SLUG_HISTORY   => 'history',
+		self::SLUG_MIGRATE   => 'migrate',
 		self::SLUG_SETTINGS  => 'settings',
 	];
 
@@ -46,6 +48,7 @@ final class Menu {
 		add_action( 'admin_post_oknl_save_template', [ self::class, 'save_template' ] );
 		add_action( 'wp_ajax_oknl_render_blocks', [ self::class, 'ajax_render_blocks' ] );
 		add_action( 'admin_post_oknl_delete_template', [ self::class, 'delete_template' ] );
+		add_action( 'admin_post_oknl_run_migration', [ self::class, 'run_migration' ] );
 	}
 
 	public static function menu(): void {
@@ -60,6 +63,7 @@ final class Menu {
 		add_submenu_page( self::SLUG, __( 'Templates', 'oikode-newsletter' ), __( 'Templates', 'oikode-newsletter' ), 'manage_options', self::SLUG_TEMPLATES, [ self::class, 'render' ] );
 		add_submenu_page( self::SLUG, __( 'Newsletter', 'oikode-newsletter' ), __( 'Newsletter', 'oikode-newsletter' ), 'manage_options', self::SLUG_SEND, [ self::class, 'render' ] );
 		add_submenu_page( self::SLUG, __( 'History', 'oikode-newsletter' ), __( 'History', 'oikode-newsletter' ), 'manage_options', self::SLUG_HISTORY, [ self::class, 'render' ] );
+		add_submenu_page( self::SLUG, __( 'Migration', 'oikode-newsletter' ), __( 'Migration', 'oikode-newsletter' ), 'manage_options', self::SLUG_MIGRATE, [ self::class, 'render' ] );
 		add_submenu_page( self::SLUG, __( 'Settings', 'oikode-newsletter' ), __( 'Settings', 'oikode-newsletter' ), 'manage_options', self::SLUG_SETTINGS, [ self::class, 'render' ] );
 	}
 
@@ -220,6 +224,15 @@ final class Menu {
 	private static function back( string $slug, string $extra = '' ): void {
 		wp_safe_redirect( admin_url( 'admin.php?page=' . $slug . $extra ) );
 		exit;
+	}
+
+	public static function run_migration(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_run_migration' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$result = \Oikode\Newsletter\Migration\Migrator::run();
+		set_transient( 'oknl_mig_report', $result, HOUR_IN_SECONDS );
+		self::back( self::SLUG_MIGRATE, '&migrated=1' );
 	}
 
 	public static function save_settings(): void {
