@@ -1,17 +1,34 @@
 /**
- * oikode-newsletter Admin-Helfer: Modal-Dialoge.
- * Öffnen:  data-oknl-modal="ID-des-Modals"
- * Schließen: data-oknl-close | Klick auf Backdrop | Escape
+ * oikode-newsletter Admin-Helfer.
+ * - Modal-Dialoge:  data-oknl-modal="ID" öffnet; data-oknl-close | Backdrop | Escape schließt.
+ * - Sub-Nav-Tabs:   <a data-oknl-tab="key"> blendet <div data-oknl-panel="key"> um
+ *                   (innerhalb .oknl-ed-sublayout).
  */
 ( function () {
 	'use strict';
+
 	function closeModal( m ) {
 		if ( m ) { m.classList.remove( 'is-open' ); }
 		if ( ! document.querySelector( '.oknl-modal.is-open' ) ) {
 			document.body.style.overflow = '';
 		}
 	}
+
 	document.addEventListener( 'click', function ( e ) {
+		var tab = e.target.closest( '[data-oknl-tab]' );
+		if ( tab ) {
+			e.preventDefault();
+			var scope = tab.closest( '.oknl-ed-sublayout' );
+			if ( scope ) {
+				scope.querySelectorAll( '[data-oknl-tab]' ).forEach( function ( b ) {
+					b.classList.toggle( 'is-active', b === tab );
+				} );
+				scope.querySelectorAll( '[data-oknl-panel]' ).forEach( function ( p ) {
+					p.hidden = p.dataset.oknlPanel !== tab.dataset.oknlTab;
+				} );
+			}
+			return;
+		}
 		var open = e.target.closest( '[data-oknl-modal]' );
 		if ( open ) {
 			e.preventDefault();

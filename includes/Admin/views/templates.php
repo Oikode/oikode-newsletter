@@ -1,6 +1,6 @@
 <?php
 /**
- * View: Mail-Vorlagen — Liste + Anlegen/Bearbeiten.
+ * View: Mail-Vorlagen — Liste + Editor-Seite (Settings mit Sub-Nav + Builder).
  */
 
 namespace Oikode\Newsletter\Admin;
@@ -10,86 +10,97 @@ use Oikode\Newsletter\Storage\TemplateRepository;
 defined( 'ABSPATH' ) || exit;
 
 $edit_id = absint( $_GET['edit'] ?? 0 );
+$is_new  = ! empty( $_GET['new'] );
 $edit    = $edit_id ? TemplateRepository::get( $edit_id ) : null;
 $base    = admin_url( 'admin.php?page=' . Menu::SLUG_TEMPLATES );
 
-$render_form = static function ( ?object $edit ) use ( $base ) {
-	?>
-<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-<div class="ok-card">
-		<?php wp_nonce_field( 'oknl_save_template' ); ?>
-		<input type="hidden" name="action" value="oknl_save_template">
-		<input type="hidden" name="id" value="<?php echo (int) ( $edit->id ?? 0 ); ?>">
-		<table class="ok-form-table">
-			<tr>
-				<th scope="row"><label for="oknl-tpl-name"><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?> *</label></th>
-				<td><input type="text" id="oknl-tpl-name" name="name" class="ok-form-input" required value="<?php echo esc_attr( $edit->name ?? '' ); ?>"></td>
-			</tr>
-			<tr>
-				<th scope="row"><label for="oknl-tpl-subject"><?php esc_html_e( 'Default subject', 'oikode-newsletter' ); ?></label></th>
-				<td><input type="text" id="oknl-tpl-subject" name="subject" class="ok-form-input" value="<?php echo esc_attr( $edit->subject ?? '' ); ?>"></td>
-			</tr>
-			<tr>
-				<th scope="row"><label for="oknl-tpl-trigger"><?php esc_html_e( 'Trigger', 'oikode-newsletter' ); ?></label></th>
-				<td>
-					<select id="oknl-tpl-trigger" name="trigger_type" class="ok-form-select">
-						<option value="manual" <?php selected( $edit->trigger_type ?? 'manual', 'manual' ); ?>><?php esc_html_e( 'Manual (newsletter)', 'oikode-newsletter' ); ?></option>
-						<option value="on_submit" <?php selected( $edit->trigger_type ?? '', 'on_submit' ); ?>><?php esc_html_e( 'On form submission', 'oikode-newsletter' ); ?></option>
-					</select>
-					<p class="description"><?php esc_html_e( 'Manual templates are selectable when creating a newsletter.', 'oikode-newsletter' ); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th scope="row"><label for="oknl-tpl-recipient"><?php esc_html_e( 'Recipient', 'oikode-newsletter' ); ?></label></th>
-				<td>
-					<select id="oknl-tpl-recipient" name="recipient" class="ok-form-select">
-						<?php foreach ( [ 'subscriber' => __( 'Subscriber', 'oikode-newsletter' ), 'group' => __( 'Group', 'oikode-newsletter' ), 'admin' => __( 'Site admin', 'oikode-newsletter' ), 'custom' => __( 'Custom address', 'oikode-newsletter' ) ] as $k => $l ) : ?>
-							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $edit->recipient ?? 'subscriber', $k ); ?>><?php echo esc_html( $l ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<input type="email" name="recipient_meta" class="ok-form-input" style="margin-top:6px" placeholder="<?php esc_attr_e( 'Custom address (only for „Custom")', 'oikode-newsletter' ); ?>" value="<?php echo esc_attr( $edit->recipient_meta ?? '' ); ?>">
-				</td>
-			</tr>
-			<tr>
-				<th scope="row"><label for="oknl-tpl-status"><?php esc_html_e( 'Status', 'oikode-newsletter' ); ?></label></th>
-				<td>
-					<select id="oknl-tpl-status" name="status" class="ok-form-select">
-						<option value="active" <?php selected( $edit->status ?? 'active', 'active' ); ?>><?php esc_html_e( 'Active', 'oikode-newsletter' ); ?></option>
-						<option value="inactive" <?php selected( $edit->status ?? '', 'inactive' ); ?>><?php esc_html_e( 'Inactive', 'oikode-newsletter' ); ?></option>
-					</select>
-				</td>
-			</tr>
-		</table>
-</div>
-
-<div class="ok-card ok-card-wide">
-	<h3><?php esc_html_e( 'Body', 'oikode-newsletter' ); ?></h3>
-	<input type="hidden" id="oknl-tpl-body-json" name="body_json" value="<?php echo esc_attr( $edit->body_json ?? '' ); ?>">
-	<div data-oknl-editor data-json-field="oknl-tpl-body-json" class="oknl-ed-mount"></div>
-	<details class="oknl-html-source">
-		<summary><?php esc_html_e( 'HTML source (used only when the builder is empty)', 'oikode-newsletter' ); ?></summary>
-		<textarea id="oknl-tpl-body" name="body_html" class="ok-form-input" rows="10" style="max-width:720px;font-family:monospace"><?php echo esc_textarea( empty( $edit->body_json ) ? ( $edit->body_html ?? '' ) : '' ); ?></textarea>
-	</details>
-	<p class="description">
-		<?php esc_html_e( 'Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}, {{confirm_link}}.', 'oikode-newsletter' ); ?>
-	</p>
-	<p>
-		<button type="submit" class="ok-btn ok-btn-primary"><?php esc_html_e( 'Save', 'oikode-newsletter' ); ?></button>
-		<a class="ok-btn ok-btn-secondary" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Cancel', 'oikode-newsletter' ); ?></a>
-	</p>
-</div>
-</form>
-	<?php
-};
-
-if ( $edit ) :
+if ( $edit || $is_new ) :
 	?>
 <div class="ok-section-header">
-	<h2><?php esc_html_e( 'Edit template', 'oikode-newsletter' ); ?></h2>
+	<h2><?php echo $edit ? esc_html__( 'Edit template', 'oikode-newsletter' ) : esc_html__( 'New template', 'oikode-newsletter' ); ?></h2>
 	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
 </div>
+
+<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+	<?php wp_nonce_field( 'oknl_save_template' ); ?>
+	<input type="hidden" name="action" value="oknl_save_template">
+	<input type="hidden" name="id" value="<?php echo (int) ( $edit->id ?? 0 ); ?>">
+
+	<div class="ok-card ok-card-wide">
+		<div class="ok-settings-layout oknl-ed-sublayout">
+			<nav class="ok-settings-nav" aria-label="<?php esc_attr_e( 'Template sections', 'oikode-newsletter' ); ?>">
+				<a class="ok-nav-sub is-active" href="#" data-oknl-tab="general"><?php esc_html_e( 'General', 'oikode-newsletter' ); ?></a>
+				<a class="ok-nav-sub" href="#" data-oknl-tab="trigger"><?php esc_html_e( 'Trigger & recipient', 'oikode-newsletter' ); ?></a>
+			</nav>
+			<div class="ok-settings-content">
+				<div class="oknl-ed-panel" data-oknl-panel="general">
+					<table class="ok-form-table">
+						<tr>
+							<th scope="row"><label for="oknl-tpl-name"><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?> *</label></th>
+							<td><input type="text" id="oknl-tpl-name" name="name" class="ok-form-input" required value="<?php echo esc_attr( $edit->name ?? '' ); ?>"></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="oknl-tpl-subject"><?php esc_html_e( 'Default subject', 'oikode-newsletter' ); ?></label></th>
+							<td><input type="text" id="oknl-tpl-subject" name="subject" class="ok-form-input" value="<?php echo esc_attr( $edit->subject ?? '' ); ?>"></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="oknl-tpl-status"><?php esc_html_e( 'Status', 'oikode-newsletter' ); ?></label></th>
+							<td>
+								<select id="oknl-tpl-status" name="status" class="ok-form-select">
+									<option value="active" <?php selected( $edit->status ?? 'active', 'active' ); ?>><?php esc_html_e( 'Active', 'oikode-newsletter' ); ?></option>
+									<option value="inactive" <?php selected( $edit->status ?? '', 'inactive' ); ?>><?php esc_html_e( 'Inactive', 'oikode-newsletter' ); ?></option>
+								</select>
+							</td>
+						</tr>
+					</table>
+				</div>
+				<div class="oknl-ed-panel" data-oknl-panel="trigger" hidden>
+					<table class="ok-form-table">
+						<tr>
+							<th scope="row"><label for="oknl-tpl-trigger"><?php esc_html_e( 'Trigger', 'oikode-newsletter' ); ?></label></th>
+							<td>
+								<select id="oknl-tpl-trigger" name="trigger_type" class="ok-form-select">
+									<option value="manual" <?php selected( $edit->trigger_type ?? 'manual', 'manual' ); ?>><?php esc_html_e( 'Manual (newsletter)', 'oikode-newsletter' ); ?></option>
+									<option value="on_submit" <?php selected( $edit->trigger_type ?? '', 'on_submit' ); ?>><?php esc_html_e( 'On form submission', 'oikode-newsletter' ); ?></option>
+								</select>
+								<p class="description"><?php esc_html_e( 'Manual templates are selectable when creating a newsletter.', 'oikode-newsletter' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="oknl-tpl-recipient"><?php esc_html_e( 'Recipient', 'oikode-newsletter' ); ?></label></th>
+							<td>
+								<select id="oknl-tpl-recipient" name="recipient" class="ok-form-select">
+									<?php foreach ( [ 'subscriber' => __( 'Subscriber', 'oikode-newsletter' ), 'group' => __( 'Group', 'oikode-newsletter' ), 'admin' => __( 'Site admin', 'oikode-newsletter' ), 'custom' => __( 'Custom address', 'oikode-newsletter' ) ] as $k => $l ) : ?>
+										<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $edit->recipient ?? 'subscriber', $k ); ?>><?php echo esc_html( $l ); ?></option>
+									<?php endforeach; ?>
+								</select>
+								<input type="email" name="recipient_meta" class="ok-form-input" style="margin-top:6px" placeholder="<?php esc_attr_e( 'Custom address (only for „Custom")', 'oikode-newsletter' ); ?>" value="<?php echo esc_attr( $edit->recipient_meta ?? '' ); ?>">
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="ok-card ok-card-wide">
+		<h3><?php esc_html_e( 'Body', 'oikode-newsletter' ); ?></h3>
+		<input type="hidden" id="oknl-tpl-body-json" name="body_json" value="<?php echo esc_attr( $edit->body_json ?? '' ); ?>">
+		<div data-oknl-editor data-json-field="oknl-tpl-body-json" class="oknl-ed-mount"></div>
+		<details class="oknl-html-source">
+			<summary><?php esc_html_e( 'HTML source (used only when the builder is empty)', 'oikode-newsletter' ); ?></summary>
+			<textarea id="oknl-tpl-body" name="body_html" class="ok-form-input" rows="10" style="max-width:720px;font-family:monospace"><?php echo esc_textarea( empty( $edit->body_json ) ? ( $edit->body_html ?? '' ) : '' ); ?></textarea>
+		</details>
+		<p class="description">
+			<?php esc_html_e( 'Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}, {{confirm_link}}.', 'oikode-newsletter' ); ?>
+		</p>
+		<p>
+			<button type="submit" class="ok-btn ok-btn-primary"><?php esc_html_e( 'Save', 'oikode-newsletter' ); ?></button>
+			<a class="ok-btn ok-btn-secondary" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Cancel', 'oikode-newsletter' ); ?></a>
+		</p>
+	</div>
+</form>
 	<?php
-	$render_form( $edit );
 	return;
 endif;
 
@@ -102,7 +113,7 @@ $templates = TemplateRepository::list();
 
 <div class="ok-card ok-card-wide">
 	<div class="oknl-card-toolbar">
-		<button type="button" class="ok-btn ok-btn-primary" data-oknl-modal="oknl-modal-new-tpl"><?php esc_html_e( 'New template', 'oikode-newsletter' ); ?></button>
+		<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New template', 'oikode-newsletter' ); ?></a>
 	</div>
 	<?php if ( ! $templates ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No templates yet.', 'oikode-newsletter' ); ?></p>
@@ -139,14 +150,4 @@ $templates = TemplateRepository::list();
 		</tbody>
 	</table>
 	<?php endif; ?>
-</div>
-
-<div class="oknl-modal oknl-modal-wide" id="oknl-modal-new-tpl" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'New template', 'oikode-newsletter' ); ?>">
-	<div class="oknl-modal-card">
-		<div class="oknl-modal-head">
-			<h3><?php esc_html_e( 'New template', 'oikode-newsletter' ); ?></h3>
-			<button type="button" class="oknl-modal-x" data-oknl-close aria-label="<?php esc_attr_e( 'Close', 'oikode-newsletter' ); ?>">✕</button>
-		</div>
-		<?php $render_form( null ); ?>
-	</div>
 </div>
