@@ -346,24 +346,25 @@
 			var actions = document.querySelector( '.oknl-ed-topbar-actions' );
 			if ( ! actions || actions.querySelector( '.oknl-ed-chead-tools' ) ) { return; }
 			var tools = el( 'span', 'oknl-ed-chead-tools' );
-			[ 'desktop', 'mobile' ].forEach( function ( v ) {
+			var VIEWPORTS = [ 'desktop', 'mail', 'mobile' ];
+			var VP_ICONS  = { desktop: 'desktop', mail: 'email-alt', mobile: 'smartphone' };
+			function applyViewport( v ) {
+				ui.viewport = v;
+				var mw = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 600, 10 ) ) );
+				var cv = mount.querySelector( '.oknl-ed-canvas' );
+				if ( cv ) { cv.classList.toggle( 'is-mobile', 'mobile' === v ); }
+				var fl = mount.querySelector( '.oknl-ed-flist' );
+				if ( fl ) { fl.style.maxWidth = 'mobile' === v ? '375px' : ( 'mail' === v ? mw + 'px' : 'none' ); }
+				tools.querySelectorAll( '.oknl-ed-mini' ).forEach( function ( b2, i ) {
+					b2.classList.toggle( 'is-active', VIEWPORTS[ i ] === v );
+				} );
+			}
+			VIEWPORTS.forEach( function ( v ) {
 				var vb = el( 'button', 'oknl-ed-mini' + ( ui.viewport === v ? ' is-active' : '' ),
-					'<span class="dashicons dashicons-' + ( 'desktop' === v ? 'desktop' : 'smartphone' ) + '"></span>' );
+					'<span class="dashicons dashicons-' + VP_ICONS[ v ] + '"></span>' );
 				vb.type = 'button';
 				vb.title = T[ v ] || v;
-				vb.addEventListener( 'click', function () {
-					ui.viewport = v;
-					tools.querySelectorAll( '.oknl-ed-mini' ).forEach( function ( b2, i ) {
-						b2.classList.toggle( 'is-active', [ 'desktop', 'mobile' ][ i ] === v );
-					} );
-					var cv = mount.querySelector( '.oknl-ed-canvas' );
-					if ( cv ) { cv.classList.toggle( 'is-mobile', 'mobile' === v ); }
-					var fl = mount.querySelector( '.oknl-ed-flist' );
-					if ( fl ) {
-						var mw = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 600, 10 ) ) );
-						fl.style.maxWidth = ( 'mobile' === v ? 375 : mw ) + 'px';
-					}
-				} );
+				vb.addEventListener( 'click', function () { applyViewport( v ); } );
 				tools.appendChild( vb );
 			} );
 			var pv = el( 'button', 'oknl-ed-mini', esc( T.preview || 'Preview' ) );
@@ -377,9 +378,9 @@
 			var box = el( 'div', 'oknl-ed-canvas' + ( 'mobile' === ui.viewport ? ' is-mobile' : '' ) );
 
 			var list = el( 'div', 'oknl-ed-flist' );
-			// Blattbreite = konfigurierte Mail-Breite (bzw. 375px im Mobile-Modus).
+			// Blattbreite je Ansicht: desktop=volle Breite, mail=konfigurierte Mail-Breite, mobile=375px.
 			var mailW = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 600, 10 ) ) );
-			list.style.maxWidth = ( 'mobile' === ui.viewport ? 375 : mailW ) + 'px';
+			list.style.maxWidth = 'mobile' === ui.viewport ? '375px' : ( 'mail' === ui.viewport ? mailW + 'px' : 'none' );
 			if ( ! state.blocks.length ) {
 				list.appendChild( el( 'p', 'oknl-ed-empty', esc( T.dropHere || 'Click a block type or drag it here.' ) ) );
 			}
