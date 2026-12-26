@@ -526,9 +526,9 @@
 		}
 
 		/* ---- Inspector ---- */
-		function propWrap( key, input ) {
+		function propWrap( key, input, labelText ) {
 			var w = el( 'div', 'oknl-ed-prop' );
-			w.appendChild( el( 'label', 'oknl-ed-plabel', esc( ST[ key ] || key ) ) );
+			w.appendChild( el( 'label', 'oknl-ed-plabel', esc( labelText || ST[ key ] || key ) ) );
 			w.appendChild( input );
 			return w;
 		}
@@ -538,11 +538,13 @@
 			var wrap = el( 'div', 'oknl-ed-media' );
 			var prev = el( 'div', 'oknl-ed-media-prev' );
 			function paint() {
-				prev.innerHTML = obj.url ? '<img src="' + esc( obj.url ) + '" alt="">' : '';
+				prev.innerHTML = obj.url
+					? '<img src="' + esc( obj.url ) + '" alt="">'
+					: '<span class="oknl-ed-media-none">' + esc( T.noImage || 'No image' ) + '</span>';
 			}
-			var choose = el( 'button', 'oknl-ed-mini' );
+			var choose = el( 'button', 'ok-btn ok-btn-secondary' );
 			choose.type = 'button';
-			var rm = el( 'button', 'oknl-ed-mini danger', esc( T.removeImage || 'Remove' ) );
+			var rm = el( 'button', 'ok-btn ok-btn-secondary oknl-ed-media-rm', esc( T.removeImage || 'Remove' ) );
 			rm.type = 'button';
 			function paintButtons() {
 				choose.textContent = obj.url ? ( T.changeImage || 'Change image' ) : ( T.chooseImage || 'Choose image' );
@@ -579,7 +581,7 @@
 		function renderProp( obj, key ) {
 			var input;
 			if ( 'url' === key && 'image' === obj.type ) {
-				return propWrap( key, renderMediaPicker( obj ) );
+				return propWrap( key, renderMediaPicker( obj ), typeDef( obj.type ).label );
 			}
 			if ( COLOR_KEYS.indexOf( key ) >= 0 ) {
 				input = el( 'input' );

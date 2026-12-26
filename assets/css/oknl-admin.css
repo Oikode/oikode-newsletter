@@ -1888,3 +1888,12 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 .oknl-ed-media-prev:empty::after { content: '🖼'; opacity: .4; font-size: 18px; }
 .oknl-ed-media-prev img { max-width: 100%; height: auto; display: block; }
 .oknl-ed-media-btns { display: flex; gap: 6px; margin-top: 6px; }
+
+/* Media-Picker: aufgehübscht */
+.oknl-ed-media-prev { min-height: 110px; padding: 10px; }
+.oknl-ed-media-prev:empty { display: none; }
+.oknl-ed-media-prev::after { content: none; }
+.oknl-ed-media-none { color: var(--ok-admin-text-faint); font-size: 12px; }
+.oknl-ed-media-btns { margin-top: 8px; }
+.oknl-ed-media-btns .ok-btn { font-size: 12px; padding: 5px 12px; }
+.oknl-ed-media-rm { color: var(--ok-admin-error); }
