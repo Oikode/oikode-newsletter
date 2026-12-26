@@ -351,10 +351,11 @@
 			function applyViewport( v ) {
 				ui.viewport = v;
 				var mw = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 800, 10 ) ) );
+				var mwCss = 0 === parseInt( state.styles.width, 10 ) && null != state.styles.width ? 'none' : mw + 'px';
 				var cv = mount.querySelector( '.oknl-ed-canvas' );
 				if ( cv ) { cv.classList.toggle( 'is-mobile', 'mobile' === v ); }
 				var fl = mount.querySelector( '.oknl-ed-flist' );
-				if ( fl ) { fl.style.maxWidth = 'mobile' === v ? '375px' : ( 'mail' === v ? mw + 'px' : 'none' ); }
+				if ( fl ) { fl.style.maxWidth = 'mobile' === v ? '375px' : ( 'mail' === v ? mwCss : 'none' ); }
 				tools.querySelectorAll( '.oknl-ed-mini' ).forEach( function ( b2, i ) {
 					b2.classList.toggle( 'is-active', VIEWPORTS[ i ] === v );
 				} );
@@ -380,7 +381,8 @@
 			var list = el( 'div', 'oknl-ed-flist' );
 			// Blattbreite je Ansicht: desktop=volle Breite, mail=konfigurierte Mail-Breite, mobile=375px.
 			var mailW = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 800, 10 ) ) );
-			list.style.maxWidth = 'mobile' === ui.viewport ? '375px' : ( 'mail' === ui.viewport ? mailW + 'px' : 'none' );
+			var fluid = 0 === parseInt( state.styles.width, 10 ) && null != state.styles.width;
+			list.style.maxWidth = 'mobile' === ui.viewport ? '375px' : ( 'mail' === ui.viewport && ! fluid ? mailW + 'px' : 'none' );
 			if ( ! state.blocks.length ) {
 				list.appendChild( el( 'p', 'oknl-ed-empty', esc( T.dropHere || 'Click a block type or drag it here.' ) ) );
 			}
@@ -735,6 +737,21 @@
 
 		function renderProp( obj, key ) {
 			var input;
+			if ( 'width' === key && obj === state.styles ) {
+				input = el( 'select' );
+				[ 600, 700, 800, 900, 1000, 1200 ].forEach( function ( v ) {
+					var op = el( 'option', '', v + ' px' );
+					op.value = v;
+					if ( parseInt( obj.width || 800, 10 ) === v ) { op.selected = true; }
+					input.appendChild( op );
+				} );
+				var ofl = el( 'option', '', esc( T.fluid || 'Full (fluid)' ) );
+				ofl.value = 0;
+				if ( 0 === parseInt( obj.width, 10 ) && null != obj.width ) { ofl.selected = true; }
+				input.appendChild( ofl );
+				input.addEventListener( 'change', function () { obj.width = parseInt( input.value, 10 ); changed(); } );
+				return propWrap( key, input );
+			}
 			if ( 'url' === key && 'image' === obj.type ) {
 				return propWrap( key, renderMediaPicker( obj ), typeDef( obj.type ).label );
 			}

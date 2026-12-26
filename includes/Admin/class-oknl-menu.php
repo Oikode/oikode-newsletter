@@ -106,6 +106,7 @@ final class Menu {
 					'design'        => __( 'Design', 'oikode-newsletter' ),
 					'desktop'       => __( 'Full width', 'oikode-newsletter' ),
 					'mail'          => __( 'Mail width', 'oikode-newsletter' ),
+					'fluid'         => __( 'Full (fluid)', 'oikode-newsletter' ),
 					'mobile'        => __( 'Mobile width', 'oikode-newsletter' ),
 					'group_content' => __( 'Content', 'oikode-newsletter' ),
 					'group_columns' => __( 'Columns', 'oikode-newsletter' ),

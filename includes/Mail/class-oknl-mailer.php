@@ -126,7 +126,9 @@ final class Mailer {
 		$text_color = self::style_color( $styles['text_color'] ?? '', '#374151' );
 		$radius     = isset( $styles['radius'] )  ? max( 0, min( 24, (int) $styles['radius'] ) )  : 6;
 		$padding    = isset( $styles['padding'] ) ? max( 0, min( 64, (int) $styles['padding'] ) ) : 24;
-		$width      = isset( $styles['width'] )   ? max( 400, min( 1200, (int) $styles['width'] ) ) : 800;
+		$width      = isset( $styles['width'] )   ? max( 0, min( 1200, (int) $styles['width'] ) ) : 800;
+		$fluid      = 0 === $width;
+		if ( $fluid ) { $width = 1000; } // Referenzbreite für Bild-Pixelwerte; die Tabelle bleibt fluid.
 		$font       = self::style_font( (string) ( $styles['font_family'] ?? '' ) );
 		self::$render_link_color = self::style_color( $styles['link_color'] ?? '', '#3b82f6' );
 
@@ -137,7 +139,7 @@ final class Mailer {
 			$html .= '<div style="background:' . $bg . ';padding:24px 0;">';
 			$html .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' . $bg . ';"><tr><td align="center">';
 			self::$render_content_width = $width - 2 * $padding;
-			$html .= '<table role="presentation" width="' . $width . '" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:' . $width . 'px;background:' . $content_bg . ';border-radius:' . $radius . 'px;"><tr>';
+			$html .= '<table role="presentation" width="' . ( $fluid ? '100%' : $width ) . '" cellpadding="0" cellspacing="0" border="0" style="width:100%;' . ( $fluid ? '' : 'max-width:' . $width . 'px;' ) . 'background:' . $content_bg . ';border-radius:' . $radius . 'px;"><tr>';
 			$html .= '<td style="padding:' . $padding . 'px;font-family:' . $font . ';font-size:14px;line-height:1.7;color:' . $text_color . ';">';
 
 			foreach ( $blocks as $block ) {
