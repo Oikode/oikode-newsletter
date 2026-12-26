@@ -35,6 +35,15 @@ final class MailLogRepository {
 		);
 	}
 
+	public static function count( array $args = [] ): int {
+		global $wpdb;
+		$where = '';
+		if ( ! empty( $args['status'] ) ) {
+			$where = $wpdb->prepare( ' WHERE status = %s', $args['status'] );
+		}
+		return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() . $where );
+	}
+
 	public static function get( int $id ): ?object {
 		global $wpdb;
 		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE id = %d', $id ) );
