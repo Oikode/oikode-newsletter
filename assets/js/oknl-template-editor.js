@@ -467,7 +467,7 @@
 		}
 
 		// Selektieren ohne Voll-Render (Fokus im Inline-Input behalten):
-		// Karten-Markierung + Toolbar + Inspector gezielt aktualisieren.
+		// Karten-Markierung + Toolbar + Settings-Modal gezielt aktualisieren.
 		function select( uid ) {
 			if ( state.selected === uid ) { return; }
 			state.selected = uid;
@@ -480,8 +480,49 @@
 					if ( e ) { n.appendChild( buildTools( e.block ) ); }
 				}
 			} );
-			var insp = mount.querySelector( '.oknl-ed-inspector' );
-			if ( insp ) { insp.replaceWith( renderInspector() ); }
+			showInspector();
+		}
+
+		/* ---- Settings-Modal (Block-Settings als Popup statt Sidebar) ---- */
+		var inspModal = null;
+		function closeInspector() {
+			if ( inspModal ) { inspModal.remove(); inspModal = null; }
+		}
+		function deselect() {
+			state.selected = null;
+			closeInspector();
+			mount.querySelectorAll( '.oknl-ed-field.is-selected' ).forEach( function ( n ) { n.classList.remove( 'is-selected' ); } );
+			mount.querySelectorAll( '.oknl-ed-tools' ).forEach( function ( t ) { t.remove(); } );
+		}
+		function showInspector() {
+			var b = selectedBlock();
+			if ( ! b ) { closeInspector(); return; }
+			if ( ! inspModal ) {
+				inspModal = el( 'div', 'oknl-ed-modal' );
+				var card = el( 'div', 'oknl-ed-modal-card' );
+				var head = el( 'div', 'oknl-ed-modal-head' );
+				head.appendChild( el( 'span', 'oknl-ed-modal-title' ) );
+				var x = el( 'button', 'oknl-ed-mini danger', '×' );
+				x.type = 'button';
+				x.addEventListener( 'click', deselect );
+				head.appendChild( x );
+				card.appendChild( head );
+				card.appendChild( el( 'div', 'oknl-ed-modal-body' ) );
+				inspModal.appendChild( card );
+				inspModal.addEventListener( 'click', function ( ev ) {
+					if ( ev.target === inspModal ) { deselect(); }
+				} );
+				document.addEventListener( 'keydown', function ( ev ) {
+					if ( 'Escape' === ev.key && inspModal ) { deselect(); }
+				} );
+				document.body.appendChild( inspModal );
+			}
+			var t = typeDef( b.type );
+			inspModal.querySelector( '.oknl-ed-modal-title' ).textContent =
+				( T.blockSettings || 'Block settings' ) + ' — ' + t.label;
+			var bodyEl = inspModal.querySelector( '.oknl-ed-modal-body' );
+			bodyEl.innerHTML = '';
+			bodyEl.appendChild( renderInspectorBody( b ) );
 		}
 
 		/* ---- Inspector ---- */
@@ -549,44 +590,41 @@
 			return propWrap( key, input );
 		}
 
-		function renderInspector() {
-			var box = el( 'div', 'oknl-ed-inspector' );
-			var b = selectedBlock();
-			box.appendChild( el( 'div', 'oknl-ed-insp-head', esc( T.blockSettings || 'Block settings' ) ) );
+		function renderInspectorBody( b ) {
 			var body = el( 'div', 'oknl-ed-insp-body' );
-			if ( ! b ) {
-				body.appendChild( el( 'p', 'oknl-ed-empty', esc( T.selectBlock || 'Select a block to edit its settings.' ) ) );
-			} else {
-				( typeDef( b.type ).settings || [] ).forEach( function ( key ) {
-					if ( 'columns2' === b.type && ( 'col1' === key || 'col2' === key ) ) { return; }
-					body.appendChild( renderProp( b, key ) );
+			( typeDef( b.type ).settings || [] ).forEach( function ( key ) {
+				body.appendChild( renderProp( b, key ) );
+			} );
+			// Blockbreite für alle Leaf-Blöcke (Bild hat eigene Breite, Container sind volle Breite).
+			if ( 'columns2' !== b.type && 'image' !== b.type ) {
+				var sel = el( 'select' );
+				WIDTH_OPTIONS.forEach( function ( v ) {
+					var op = el( 'option', '', v + '%' );
+					op.value = String( v );
+					if ( String( b.block_width || 100 ) === String( v ) ) { op.selected = true; }
+					sel.appendChild( op );
 				} );
-				// Blockbreite für alle Leaf-Blöcke (Bild hat eigene Breite, Container sind volle Breite).
-				if ( 'columns2' !== b.type && 'image' !== b.type ) {
-					var sel = el( 'select' );
-					WIDTH_OPTIONS.forEach( function ( v ) {
-						var op = el( 'option', '', v + '%' );
-						op.value = String( v );
-						if ( String( b.block_width || 100 ) === String( v ) ) { op.selected = true; }
-						sel.appendChild( op );
-					} );
-					sel.addEventListener( 'change', function () { b.block_width = parseInt( sel.value, 10 ); changed(); } );
-					body.appendChild( propWrap( 'block_width', sel ) );
-				}
+				sel.addEventListener( 'change', function () { b.block_width = parseInt( sel.value, 10 ); changed(); } );
+				body.appendChild( propWrap( 'block_width', sel ) );
 			}
-			box.appendChild( body );
-			return box;
+			return body;
 		}
 
-		/* ---- Render: Canvas links | Sidebar rechts (Inspector + Palette) ---- */
+		/* ---- Render: Canvas links | Sidebar rechts (Palette), Settings im Modal ---- */
 		function render() {
 			mount.innerHTML = '';
 			var body = el( 'div', 'oknl-ed-body' );
 			body.appendChild( renderCanvas() );
 			var side = el( 'aside', 'oknl-ed-sidebar' );
-			side.appendChild( renderInspector() );
 			side.appendChild( renderPalette() );
 			body.appendChild( side );
+			// Modal aktualisieren bzw. schließen, wenn der Block weg ist.
+			if ( state.selected && findEntry( state.selected ) ) {
+				showInspector();
+			} else {
+				state.selected = null;
+				closeInspector();
+			}
 			mount.appendChild( body );
 			refresh();
 		}

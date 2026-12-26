@@ -1875,3 +1875,10 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 /* Overrides für portierte okf-Regeln */
 .oknl-ed-inspector { border-left: 0; }
 .oknl-ed-flist { flex-direction: column; flex-wrap: nowrap; }
+
+/* === Editor: Settings-Modal === */
+.oknl-ed-modal { position: fixed; inset: 0; z-index: 100000; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.oknl-ed-modal-card { background: #fff; border-radius: var(--ok-admin-radius-lg); box-shadow: 0 20px 60px rgba(0,0,0,.3); width: 100%; max-width: 460px; max-height: calc(100vh - 80px); display: flex; flex-direction: column; }
+.oknl-ed-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--ok-admin-border-light); }
+.oknl-ed-modal-title { font-weight: 600; font-size: 13px; }
+.oknl-ed-modal-body { padding: 14px 16px; overflow-y: auto; }
