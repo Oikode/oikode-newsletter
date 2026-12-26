@@ -544,17 +544,24 @@
 				item.appendChild( live );
 				// Bild-Breite per Ziehgriff an der Vorschau ändern.
 				if ( 'image' === b.type ) {
-					var rz = el( 'div', 'oknl-ed-resize', '<span class="dashicons dashicons-leftright"></span>' );
+					var rz = el( 'div', 'oknl-ed-resize', '<span class="dashicons dashicons-move"></span>' );
 					rz.title = T.resize || 'Resize';
 					rz.addEventListener( 'mousedown', function ( ev ) {
 						ev.preventDefault();
 						ev.stopPropagation();
 						item.draggable = false;
 						var startX = ev.clientX;
+						var startY = ev.clientY;
 						var startW = Math.max( 10, Math.min( 100, parseInt( b.width || 100, 10 ) ) );
-						var base = item.querySelector( '.oknl-ed-live' ).getBoundingClientRect().width || 400;
+						var liveEl = item.querySelector( '.oknl-ed-live' );
+						var base = liveEl.getBoundingClientRect().width || 400;
+						var imgEl = liveEl.querySelector( 'img' );
+						var startH = parseInt( b.height || 0, 10 ) > 0
+							? parseInt( b.height, 10 )
+							: ( imgEl != null ? imgEl.getBoundingClientRect().height : 200 );
 						function onMove( e2 ) {
 							b.width = Math.max( 10, Math.min( 100, Math.round( startW + ( e2.clientX - startX ) * 100 / base ) ) );
+							b.height = Math.max( 40, Math.min( 1200, Math.round( startH + e2.clientY - startY ) ) );
 							sync();
 							refresh();
 						}
