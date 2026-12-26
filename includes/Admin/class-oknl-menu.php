@@ -104,6 +104,7 @@ final class Menu {
 					'changeImage'   => __( 'Change image', 'oikode-newsletter' ),
 					'removeImage'   => __( 'Remove', 'oikode-newsletter' ),
 					'noImage'       => __( 'No image selected', 'oikode-newsletter' ),
+					'close'         => __( 'Close', 'oikode-newsletter' ),
 				],
 				'settingsI18n'  => [
 					'text'        => __( 'Text', 'oikode-newsletter' ),

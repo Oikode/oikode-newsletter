@@ -1897,3 +1897,4 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 .oknl-ed-media-btns { margin-top: 8px; }
 .oknl-ed-media-btns .ok-btn { font-size: 12px; padding: 5px 12px; }
 .oknl-ed-media-rm { color: var(--ok-admin-error); }
+.oknl-ed-modal-foot { padding: 10px 16px; border-top: 1px solid var(--ok-admin-border-light); display: flex; justify-content: flex-end; }

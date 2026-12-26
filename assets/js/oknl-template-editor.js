@@ -508,6 +508,12 @@
 				head.appendChild( x );
 				card.appendChild( head );
 				card.appendChild( el( 'div', 'oknl-ed-modal-body' ) );
+				var foot = el( 'div', 'oknl-ed-modal-foot' );
+				var close = el( 'button', 'ok-btn ok-btn-secondary', esc( T.close || 'Close' ) );
+				close.type = 'button';
+				close.addEventListener( 'click', deselect );
+				foot.appendChild( close );
+				card.appendChild( foot );
 				inspModal.appendChild( card );
 				inspModal.addEventListener( 'click', function ( ev ) {
 					if ( ev.target === inspModal ) { deselect(); }
