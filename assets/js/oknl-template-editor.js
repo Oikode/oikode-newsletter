@@ -485,7 +485,8 @@
 			item.draggable = ! isEditable;
 			item.dataset.uid = b.uid;
 
-			var head = el( 'div', 'oknl-ed-frow' );
+			var ikey = INLINE_KEYS[ b.type ];
+			var head = el( 'div', 'oknl-ed-frow' + ( ikey ? '' : ' oknl-ed-frow-chrome' ) );
 			var handle = el( 'span', 'oknl-ed-handle dashicons dashicons-move' );
 			// Drag nur über den Handle, wenn ein Inline-Editor im Block steckt.
 			if ( isEditable ) {
@@ -495,7 +496,6 @@
 			head.appendChild( handle );
 			head.appendChild( el( 'span', 'dashicons ' + esc( t.icon ) + ' oknl-ed-ficon' ) );
 
-			var ikey = INLINE_KEYS[ b.type ];
 			if ( ikey ) {
 				var lbl = el( 'input', 'oknl-ed-inline' );
 				lbl.type = 'text';

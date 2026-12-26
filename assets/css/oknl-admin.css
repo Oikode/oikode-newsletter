@@ -1915,3 +1915,33 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 .oknl-ed-resize { position: absolute; right: 8px; bottom: 8px; z-index: 4; width: 24px; height: 24px; border-radius: 6px; background: #1f2937; color: #d1d5db; display: flex; align-items: center; justify-content: center; cursor: nwse-resize; opacity: 0; transition: opacity .15s; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .oknl-ed-field:hover .oknl-ed-resize, .oknl-ed-field.is-selected .oknl-ed-resize { opacity: 1; }
 .oknl-ed-resize .dashicons { font-size: 14px; width: 14px; height: 14px; }
+
+/* === Dokument-Ansicht: eine zentrale Vorschau statt Feld-Kästen === */
+/* Blöcke fließen nahtlos im Mail-Sheet; Chrome erscheint bei Hover/Selektion. */
+.oknl-ed-field { background: transparent; border-color: transparent; padding: 0; gap: 4px; }
+.oknl-ed-field:hover { border-color: transparent; box-shadow: 0 0 0 1px var(--ok-admin-border-light); }
+.oknl-ed-field.is-selected { border-color: transparent; box-shadow: 0 0 0 2px var(--ok-admin-accent); border-radius: 4px; padding-top: 0; }
+.oknl-ed-zone .oknl-ed-field { background: transparent; }
+.oknl-ed-live { margin-top: 0; border-top: 0; padding-top: 0; }
+
+/* Label-only-Köpfe (Bild/Container/RTE/...): dunkle Pill oben links */
+.oknl-ed-frow { padding: 0 2px; }
+.oknl-ed-frow-chrome { position: absolute; top: -13px; left: 8px; z-index: 5; display: flex; align-items: center; gap: 5px; background: #1f2937; color: #d1d5db; border-radius: 6px; padding: 3px 8px; font-size: 11px; opacity: 0; transition: opacity .15s; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.oknl-ed-field:hover > .oknl-ed-frow-chrome, .oknl-ed-field.is-selected > .oknl-ed-frow-chrome { opacity: 1; }
+.oknl-ed-frow-chrome .oknl-ed-handle { cursor: grab; }
+.oknl-ed-frow-chrome .oknl-ed-flabel { font-weight: 600; }
+
+/* Inline-Köpfe (Überschrift/Button/Dynamisch): Icon+Handle dezent */
+.oknl-ed-frow:not(.oknl-ed-frow-chrome) .oknl-ed-ficon, .oknl-ed-frow:not(.oknl-ed-frow-chrome) .oknl-ed-handle { opacity: .3; transition: opacity .15s; }
+.oknl-ed-field:hover .oknl-ed-frow .oknl-ed-ficon, .oknl-ed-field:hover .oknl-ed-frow .oknl-ed-handle, .oknl-ed-field.is-selected .oknl-ed-frow .oknl-ed-ficon, .oknl-ed-field.is-selected .oknl-ed-frow .oknl-ed-handle { opacity: 1; }
+.oknl-ed-frow:not(.oknl-ed-frow-chrome) .oknl-ed-flabel { color: var(--ok-admin-text-faint); font-size: 11px; }
+
+/* Rich-Text-Blöcke: Toolbar erst bei Selektion, Fläche ohne Rahmen */
+.oknl-ed-rte { margin: 0; border-color: transparent; background: transparent; }
+.oknl-ed-rte-bar { display: none; }
+.oknl-ed-field.is-selected .oknl-ed-rte, .oknl-ed-rte:focus-within { border-color: var(--ok-admin-border-input); background: #fff; }
+.oknl-ed-field.is-selected .oknl-ed-rte-bar, .oknl-ed-rte:focus-within .oknl-ed-rte-bar { display: flex; }
+
+/* Mail-Sheet: die Blockliste wird zum zentrierten Dokument */
+.oknl-ed-flist { width: 100%; max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid var(--ok-admin-border-light); border-radius: var(--ok-admin-radius); padding: 16px 14px; }
+.oknl-ed-canvas.is-mobile .oknl-ed-flist { max-width: 375px; }
