@@ -19,10 +19,10 @@ $groups       = GroupRepository::list();
 $mails_queued = MailLogRepository::count( [ 'status' => 'queued' ] );
 $campaigns    = CampaignRepository::list( 5 );
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Overview', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><?php esc_html_e( 'Subscribers, groups and mail delivery at a glance.', 'oikode-newsletter' ); ?></p>
-</div>
+<?php
+$ok_page_title = __( 'Overview', 'oikode-newsletter' );
+$ok_page_desc  = __( 'Subscribers, groups and mail delivery at a glance.', 'oikode-newsletter' );
+?>
 
 <div class="ok-grid">
 

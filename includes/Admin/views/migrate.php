@@ -15,10 +15,10 @@ if ( $last ) { delete_transient( 'oknl_mig_report' ); }
 $any = false;
 foreach ( $report as $r ) { if ( $r['available'] ) { $any = true; break; } }
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Migration', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><?php esc_html_e( 'Import data from the old av-newsletter plugin (av_* tables). The import is idempotent — running it again only picks up rows that are not migrated yet.', 'oikode-newsletter' ); ?></p>
-</div>
+<?php
+$ok_page_title = __( 'Migration', 'oikode-newsletter' );
+$ok_page_desc  = __( 'Import data from the old av-newsletter plugin (av_* tables). The import is idempotent — running it again only picks up rows that are not migrated yet.', 'oikode-newsletter' );
+?>
 
 <?php if ( $last ) : ?>
 	<div class="ok-card">

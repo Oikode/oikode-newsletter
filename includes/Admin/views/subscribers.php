@@ -71,10 +71,10 @@ $render_form = static function ( ?object $sub ) use ( $groups, $base ) {
 
 if ( $edit ) :
 	?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Edit subscriber', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
-</div>
+<?php
+$ok_page_title = __( 'Edit subscriber', 'oikode-newsletter' );
+$ok_page_desc  = '<a href="' . esc_url( $base ) . '">&larr; ' . esc_html__( 'Back to list', 'oikode-newsletter' ) . '</a>';
+?>
 	<?php
 	$render_form( $edit );
 	return;
@@ -89,10 +89,10 @@ $args = [
 $subs  = SubscriberRepository::list( $args );
 $total = SubscriberRepository::count( $args );
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><?php echo esc_html( sprintf( /* translators: %d: count */ __( '%d entries', 'oikode-newsletter' ), $total ) ); ?></p>
-</div>
+<?php
+$ok_page_title = __( 'Subscribers', 'oikode-newsletter' );
+$ok_page_desc  = sprintf( /* translators: %d: count */ __( '%d entries', 'oikode-newsletter' ), $total );
+?>
 
 <div class="ok-card ok-card-wide">
 	<div class="oknl-card-toolbar">

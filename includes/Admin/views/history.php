@@ -17,7 +17,7 @@ $detail      = $campaign_id ? CampaignRepository::get( $campaign_id ) : null;
 if ( $campaign_id ) :
 	if ( ! $detail ) :
 		?>
-		<div class="ok-section-header"><h2><?php esc_html_e( 'History', 'oikode-newsletter' ); ?></h2></div>
+		<?php $ok_page_title = __( 'History', 'oikode-newsletter' ); ?>
 		<div class="ok-card"><p><?php esc_html_e( 'Campaign not found.', 'oikode-newsletter' ); ?> <a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back', 'oikode-newsletter' ); ?></a></p></div>
 		<?php
 		return;
@@ -65,12 +65,11 @@ if ( $campaign_id ) :
 		'oknl_export_campaign_log_' . $campaign_id
 	);
 	?>
-<div class="ok-section-header">
-	<h2><?php echo esc_html( $detail->subject ?: __( '(no subject)', 'oikode-newsletter' ) ); ?>
-		<span class="ok-badge ok-badge-<?php echo esc_attr( Menu::campaign_badge_class( $detail->status ) ); ?>"><?php echo esc_html( Menu::campaign_status_label( $detail->status ) ); ?></span>
-	</h2>
-	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to history', 'oikode-newsletter' ); ?></a></p>
-</div>
+<?php
+$ok_page_title = esc_html( $detail->subject ?: __( '(no subject)', 'oikode-newsletter' ) )
+	. ' <span class="ok-badge ok-badge-' . esc_attr( Menu::campaign_badge_class( $detail->status ) ) . '">' . esc_html( Menu::campaign_status_label( $detail->status ) ) . '</span>';
+$ok_page_desc  = '<a href="' . esc_url( $base ) . '">&larr; ' . esc_html__( 'Back to history', 'oikode-newsletter' ) . '</a>';
+?>
 
 <div class="ok-card">
 	<p>
@@ -166,10 +165,10 @@ $campaigns = CampaignRepository::list_by_status(
 	[ 'sent', 'sent_partial', 'failed', 'skipped', 'sending', 'scheduled', 'preparing', 'needs_review', 'uncertain' ], 100
 );
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'History', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><?php esc_html_e( 'Scheduled, running and completed newsletters with delivery status. Drafts live in the Newsletter list.', 'oikode-newsletter' ); ?></p>
-</div>
+<?php
+$ok_page_title = __( 'History', 'oikode-newsletter' );
+$ok_page_desc  = __( 'Scheduled, running and completed newsletters with delivery status. Drafts live in the Newsletter list.', 'oikode-newsletter' );
+?>
 
 <div class="ok-card ok-card-wide">
 	<?php if ( ! $campaigns ) : ?>

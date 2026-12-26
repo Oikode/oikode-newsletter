@@ -37,10 +37,10 @@ if ( $edit_id || $is_new ) :
 	$sched     = $draft->scheduled_at ?? '';
 	$attach    = array_values( array_filter( array_map( 'absint', (array) json_decode( $draft->attachments ?? '[]', true ) ) ) );
 	?>
-<div class="ok-section-header">
-	<h2><?php echo $draft ? esc_html__( 'Edit campaign', 'oikode-newsletter' ) : esc_html__( 'New newsletter', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
-</div>
+<?php
+$ok_page_title = $draft ? __( 'Edit campaign', 'oikode-newsletter' ) : __( 'New newsletter', 'oikode-newsletter' );
+$ok_page_desc  = '<a href="' . esc_url( $base ) . '">&larr; ' . esc_html__( 'Back to list', 'oikode-newsletter' ) . '</a>';
+?>
 
 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 	<?php wp_nonce_field( 'oknl_save_campaign' ); ?>
@@ -168,10 +168,10 @@ endif;
 $campaigns = CampaignRepository::list( 100 );
 $stats     = MailLogRepository::campaign_stats( wp_list_pluck( $campaigns, 'id' ) );
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Newsletter', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><?php esc_html_e( 'Newsletter issues with content, recipients and delivery status. Reusable designs live under Templates.', 'oikode-newsletter' ); ?></p>
-</div>
+<?php
+$ok_page_title = __( 'Newsletter', 'oikode-newsletter' );
+$ok_page_desc  = __( 'Newsletter issues with content, recipients and delivery status. Reusable designs live under Templates.', 'oikode-newsletter' );
+?>
 
 <div class="ok-card ok-card-wide">
 	<div class="oknl-card-toolbar">

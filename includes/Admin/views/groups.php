@@ -12,10 +12,10 @@ defined( 'ABSPATH' ) || exit;
 $groups = GroupRepository::list();
 $base   = admin_url( 'admin.php?page=' . Menu::SLUG_GROUPS );
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Groups', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><?php esc_html_e( 'Distribution lists for campaigns and signup forms.', 'oikode-newsletter' ); ?></p>
-</div>
+<?php
+$ok_page_title = __( 'Groups', 'oikode-newsletter' );
+$ok_page_desc  = __( 'Distribution lists for campaigns and signup forms.', 'oikode-newsletter' );
+?>
 
 <div class="oknl-modal" id="oknl-modal-new-group" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'New group', 'oikode-newsletter' ); ?>">
 	<div class="oknl-modal-card">

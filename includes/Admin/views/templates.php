@@ -16,10 +16,10 @@ $base    = admin_url( 'admin.php?page=' . Menu::SLUG_TEMPLATES );
 
 if ( $edit || $is_new ) :
 	?>
-<div class="ok-section-header">
-	<h2><?php echo $edit ? esc_html__( 'Edit template', 'oikode-newsletter' ) : esc_html__( 'New template', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
-</div>
+<?php
+$ok_page_title = $edit ? __( 'Edit template', 'oikode-newsletter' ) : __( 'New template', 'oikode-newsletter' );
+$ok_page_desc  = '<a href="' . esc_url( $base ) . '">&larr; ' . esc_html__( 'Back to list', 'oikode-newsletter' ) . '</a>';
+?>
 
 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 	<?php wp_nonce_field( 'oknl_save_template' ); ?>
@@ -115,10 +115,10 @@ endif;
 
 $templates = TemplateRepository::list();
 ?>
-<div class="ok-section-header">
-	<h2><?php esc_html_e( 'Templates', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><?php esc_html_e( 'Reusable mail templates with default subject and layout.', 'oikode-newsletter' ); ?></p>
-</div>
+<?php
+$ok_page_title = __( 'Templates', 'oikode-newsletter' );
+$ok_page_desc  = __( 'Reusable mail templates with default subject and layout.', 'oikode-newsletter' );
+?>
 
 <div class="ok-card ok-card-wide">
 	<div class="oknl-card-toolbar">
