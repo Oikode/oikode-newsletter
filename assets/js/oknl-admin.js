@@ -20,11 +20,16 @@
 			e.preventDefault();
 			var scope = tab.closest( '.oknl-ed-sublayout' ) || tab.closest( '[data-oknl-tabscope]' );
 			if ( scope ) {
+				// Nur Elemente des eigenen Scopes togglen — verschachtelte
+				// Sub-Navs (data-oknl-tab/-panel in .oknl-ed-sublayout) auslassen.
+				var ownScope = function ( node ) {
+					return ( node.closest( '.oknl-ed-sublayout' ) || node.closest( '[data-oknl-tabscope]' ) ) === scope;
+				};
 				scope.querySelectorAll( '[data-oknl-tab]' ).forEach( function ( b ) {
-					b.classList.toggle( 'is-active', b === tab );
+					if ( ownScope( b ) ) { b.classList.toggle( 'is-active', b === tab ); }
 				} );
 				scope.querySelectorAll( '[data-oknl-panel]' ).forEach( function ( p ) {
-					p.hidden = p.dataset.oknlPanel !== tab.dataset.oknlTab;
+					if ( ownScope( p ) ) { p.hidden = p.dataset.oknlPanel !== tab.dataset.oknlTab; }
 				} );
 			}
 			return;
