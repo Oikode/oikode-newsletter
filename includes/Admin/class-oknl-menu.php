@@ -37,6 +37,10 @@ final class Menu {
 		add_action( 'admin_post_oknl_save_pages', [ self::class, 'save_pages' ] );
 		add_action( 'admin_post_oknl_test_mail', [ self::class, 'test_mail' ] );
 		add_action( 'admin_post_oknl_delete_subscriber', [ self::class, 'delete_subscriber' ] );
+		add_action( 'admin_post_oknl_bulk_subscribers', [ self::class, 'bulk_subscribers' ] );
+		add_action( 'admin_post_oknl_bulk_groups', [ self::class, 'bulk_groups' ] );
+		add_action( 'admin_post_oknl_bulk_templates', [ self::class, 'bulk_templates' ] );
+		add_action( 'admin_post_oknl_bulk_campaigns', [ self::class, 'bulk_campaigns' ] );
 		add_action( 'admin_post_oknl_save_group', [ self::class, 'save_group' ] );
 		add_action( 'admin_post_oknl_delete_group', [ self::class, 'delete_group' ] );
 		add_action( 'admin_post_oknl_save_campaign', [ self::class, 'save_campaign' ] );
@@ -430,6 +434,99 @@ final class Menu {
 		}
 		$new_id = \Oikode\Newsletter\Storage\CampaignRepository::duplicate( absint( $_POST['id'] ?? 0 ) );
 		self::back( self::SLUG_SEND, $new_id ? '&edit=' . $new_id : '' );
+	}
+
+	/* ── Bulk-Aktionen ───────────────────────────────────────────────────── */
+
+	private static function bulk_ids(): array {
+		return array_values( array_filter( array_map( 'absint', (array) ( $_POST['ids'] ?? [] ) ) ) );
+	}
+
+	public static function bulk_subscribers(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_bulk_subscribers' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$do  = sanitize_key( $_POST['do'] ?? '' );
+		$gid = absint( $_POST['group_id'] ?? 0 );
+		$n   = 0;
+		foreach ( self::bulk_ids() as $id ) {
+			switch ( $do ) {
+				case 'delete':
+					\Oikode\Newsletter\Storage\SubscriberRepository::delete( $id );
+					$n++;
+					break;
+				case 'activate':
+				case 'deactivate':
+					\Oikode\Newsletter\Storage\SubscriberRepository::save( [
+						'id'     => $id,
+						'status' => 'activate' === $do ? 'active' : 'unsubscribed',
+					] );
+					$n++;
+					break;
+				case 'group_add':
+					if ( $gid && \Oikode\Newsletter\Storage\SubscriberRepository::add_to_group( $id, $gid ) ) {
+						$n++;
+					}
+					break;
+				case 'group_remove':
+					if ( $gid ) {
+						\Oikode\Newsletter\Storage\SubscriberRepository::remove_from_group( $id, $gid );
+						$n++;
+					}
+					break;
+			}
+		}
+		self::back( self::SLUG_SUBS, '&bulked=' . $n );
+	}
+
+	public static function bulk_groups(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_bulk_groups' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$n = 0;
+		if ( 'delete' === sanitize_key( $_POST['do'] ?? '' ) ) {
+			foreach ( self::bulk_ids() as $id ) {
+				\Oikode\Newsletter\Storage\GroupRepository::delete( $id );
+				$n++;
+			}
+		}
+		self::back( self::SLUG_GROUPS, '&bulked=' . $n );
+	}
+
+	public static function bulk_templates(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_bulk_templates' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		$n = 0;
+		if ( 'delete' === sanitize_key( $_POST['do'] ?? '' ) ) {
+			foreach ( self::bulk_ids() as $id ) {
+				\Oikode\Newsletter\Storage\TemplateRepository::delete( $id );
+				$n++;
+			}
+		}
+		self::back( self::SLUG_TEMPLATES, '&bulked=' . $n );
+	}
+
+	public static function bulk_campaigns(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_bulk_campaigns' ) ) {
+			wp_die( 'Forbidden' );
+		}
+		// Newsletter-Liste: nur Entwürfe. Verlauf: abgeschlossene/abgebrochene Kampagnen.
+		$allowed = 'history' === sanitize_key( $_POST['context'] ?? '' )
+			? [ 'sent', 'sent_partial', 'failed', 'skipped', 'cancelled', 'uncertain', 'needs_review' ]
+			: [ 'draft' ];
+		$n = 0;
+		if ( 'delete' === sanitize_key( $_POST['do'] ?? '' ) ) {
+			foreach ( self::bulk_ids() as $id ) {
+				$c = \Oikode\Newsletter\Storage\CampaignRepository::get( $id );
+				if ( $c && in_array( $c->status, $allowed, true ) ) {
+					\Oikode\Newsletter\Storage\CampaignRepository::delete( $id );
+					$n++;
+				}
+			}
+		}
+		wp_safe_redirect( wp_get_referer() ?: admin_url( 'admin.php?page=' . self::SLUG_SEND ) );
+		exit;
 	}
 
 	public static function campaign_test(): void {

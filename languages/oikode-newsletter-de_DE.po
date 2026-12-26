@@ -994,3 +994,27 @@ msgstr "%d ausstehend"
 msgid "%d sent"
 msgstr "%d gesendet"
 
+msgid "Bulk actions"
+msgstr "Massenaktionen"
+
+msgid "Apply"
+msgstr "Anwenden"
+
+msgid "Activate"
+msgstr "Aktivieren"
+
+msgid "Deactivate"
+msgstr "Deaktivieren"
+
+msgid "Add to group"
+msgstr "Zu Gruppe hinzufügen"
+
+msgid "Remove from group"
+msgstr "Aus Gruppe entfernen"
+
+msgid "— Group —"
+msgstr "— Gruppe —"
+
+msgid "%d entries processed."
+msgstr "%d Einträge verarbeitet."
+

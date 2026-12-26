@@ -1459,3 +1459,27 @@ msgstr ""
 msgid "%d sent"
 msgstr ""
 
+msgid "Bulk actions"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Activate"
+msgstr ""
+
+msgid "Deactivate"
+msgstr ""
+
+msgid "Add to group"
+msgstr ""
+
+msgid "Remove from group"
+msgstr ""
+
+msgid "— Group —"
+msgstr ""
+
+msgid "%d entries processed."
+msgstr ""
+

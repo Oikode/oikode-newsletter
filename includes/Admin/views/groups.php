@@ -57,14 +57,28 @@ $ok_page_desc  = __( 'Distribution lists for campaigns and signup forms.', 'oiko
 		<button type="button" class="ok-btn ok-btn-primary" data-oknl-modal="oknl-modal-new-group"><?php esc_html_e( 'New group', 'oikode-newsletter' ); ?></button>
 	</div>
 	<h3><?php esc_html_e( 'All groups', 'oikode-newsletter' ); ?></h3>
+	<?php if ( isset( $_GET['bulked'] ) ) : ?>
+		<div class="ok-notice ok-notice-success"><p><?php echo esc_html( sprintf( /* translators: %d: number of items */ __( '%d entries processed.', 'oikode-newsletter' ), absint( $_GET['bulked'] ) ) ); ?></p></div>
+	<?php endif; ?>
+
 	<?php if ( ! $groups ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No groups yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
+	<form id="oknl-bulk-groups" class="ok-bulk-bar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php wp_nonce_field( 'oknl_bulk_groups' ); ?>
+		<input type="hidden" name="action" value="oknl_bulk_groups">
+		<select name="do">
+			<option value=""><?php esc_html_e( 'Bulk actions', 'oikode-newsletter' ); ?></option>
+			<option value="delete"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></option>
+		</select>
+		<button class="ok-btn ok-btn-secondary" type="submit"><?php esc_html_e( 'Apply', 'oikode-newsletter' ); ?></button>
+	</form>
 	<table class="ok-table">
-		<thead><tr><th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Visibility', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Forms', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></th><th></th></tr></thead>
+		<thead><tr><th class="ok-bulk-check"><input type="checkbox" onclick="var c=this.checked;this.closest('table').querySelectorAll('.ok-bulk-id').forEach(function(x){x.checked=c;});"></th><th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Visibility', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Forms', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></th><th></th></tr></thead>
 		<tbody>
 		<?php foreach ( $groups as $g ) : ?>
 			<tr>
+				<td class="ok-bulk-check"><input type="checkbox" class="ok-bulk-id" name="ids[]" value="<?php echo (int) $g->id; ?>" form="oknl-bulk-groups"></td>
 				<td><strong><?php echo esc_html( $g->name ); ?></strong><br><span class="ok-card-meta"><?php echo esc_html( (string) $g->description ); ?></span></td>
 				<td><span class="ok-badge ok-badge-<?php echo 'public' === $g->visibility ? 'info' : 'secondary'; ?>"><?php echo esc_html( $g->visibility ); ?></span></td>
 				<td><?php echo $g->forms_enabled ? '✓' : '—'; ?></td>

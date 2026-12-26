@@ -174,8 +174,19 @@ $ok_page_desc  = __( 'Scheduled, running and completed newsletters with delivery
 	<?php if ( ! $campaigns ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No newsletters in the history yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
+	<form id="oknl-bulk-hist" class="ok-bulk-bar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php wp_nonce_field( 'oknl_bulk_campaigns' ); ?>
+		<input type="hidden" name="action" value="oknl_bulk_campaigns">
+		<input type="hidden" name="context" value="history">
+		<select name="do">
+			<option value=""><?php esc_html_e( 'Bulk actions', 'oikode-newsletter' ); ?></option>
+			<option value="delete"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></option>
+		</select>
+		<button class="ok-btn ok-btn-secondary" type="submit"><?php esc_html_e( 'Apply', 'oikode-newsletter' ); ?></button>
+	</form>
 	<table class="ok-table">
 		<thead><tr>
+			<th class="ok-bulk-check"><input type="checkbox" onclick="var c=this.checked;this.closest('table').querySelectorAll('.ok-bulk-id').forEach(function(x){x.checked=c;});"></th>
 			<th><?php esc_html_e( 'Subject', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Template', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Recipients', 'oikode-newsletter' ); ?></th>
@@ -189,8 +200,14 @@ $ok_page_desc  = __( 'Scheduled, running and completed newsletters with delivery
 			$detail_url = $base . '&campaign=' . (int) $c->id;
 			$stats      = CampaignRepository::mail_stats( (int) $c->id );
 			$date       = 'scheduled' === $c->status && $c->scheduled_at ? $c->scheduled_at : $c->created_at;
+			$bulkable = in_array( $c->status, [ 'sent', 'sent_partial', 'failed', 'skipped', 'cancelled', 'uncertain', 'needs_review' ], true );
 			?>
 			<tr>
+				<td class="ok-bulk-check">
+					<?php if ( $bulkable ) : ?>
+						<input type="checkbox" class="ok-bulk-id" name="ids[]" value="<?php echo (int) $c->id; ?>" form="oknl-bulk-hist">
+					<?php endif; ?>
+				</td>
 				<td><a href="<?php echo esc_url( $detail_url ); ?>"><strong><?php echo esc_html( $c->subject ?: '—' ); ?></strong></a></td>
 				<td><?php echo esc_html( $c->template_name ?: '—' ); ?></td>
 				<td><?php echo '' !== ( $gl = CampaignRepository::group_label( $c ) ) ? esc_html( $gl ) : '<em>' . esc_html__( 'All', 'oikode-newsletter' ) . '</em>'; ?></td>

@@ -180,8 +180,18 @@ $ok_page_desc  = __( 'Newsletter issues with content, recipients and delivery st
 	<?php if ( ! $campaigns ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No newsletters yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
+	<form id="oknl-bulk-camps" class="ok-bulk-bar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php wp_nonce_field( 'oknl_bulk_campaigns' ); ?>
+		<input type="hidden" name="action" value="oknl_bulk_campaigns">
+		<select name="do">
+			<option value=""><?php esc_html_e( 'Bulk actions', 'oikode-newsletter' ); ?></option>
+			<option value="delete"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></option>
+		</select>
+		<button class="ok-btn ok-btn-secondary" type="submit"><?php esc_html_e( 'Apply', 'oikode-newsletter' ); ?></button>
+	</form>
 	<table class="ok-table">
 		<thead><tr>
+			<th class="ok-bulk-check"><input type="checkbox" onclick="var c=this.checked;this.closest('table').querySelectorAll('.ok-bulk-id').forEach(function(x){x.checked=c;});"></th>
 			<th><?php esc_html_e( 'Subject', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Template', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Recipients', 'oikode-newsletter' ); ?></th>
@@ -196,6 +206,11 @@ $ok_page_desc  = __( 'Newsletter issues with content, recipients and delivery st
 			$date  = 'scheduled' === $c->status && $c->scheduled_at ? $c->scheduled_at : $c->created_at;
 			?>
 			<tr>
+				<td class="ok-bulk-check">
+					<?php if ( 'draft' === $c->status ) : ?>
+						<input type="checkbox" class="ok-bulk-id" name="ids[]" value="<?php echo (int) $c->id; ?>" form="oknl-bulk-camps">
+					<?php endif; ?>
+				</td>
 				<td>
 					<?php if ( 'draft' === $c->status ) : ?>
 						<a href="<?php echo esc_url( $base . '&edit=' . (int) $c->id ); ?>"><strong><?php echo esc_html( $c->subject ?: __( '(no subject)', 'oikode-newsletter' ) ); ?></strong></a>

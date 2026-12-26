@@ -124,11 +124,25 @@ $ok_page_desc  = __( 'Reusable mail templates with default subject and layout.',
 	<div class="oknl-card-toolbar">
 		<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New template', 'oikode-newsletter' ); ?></a>
 	</div>
+	<?php if ( isset( $_GET['bulked'] ) ) : ?>
+		<div class="ok-notice ok-notice-success"><p><?php echo esc_html( sprintf( /* translators: %d: number of items */ __( '%d entries processed.', 'oikode-newsletter' ), absint( $_GET['bulked'] ) ) ); ?></p></div>
+	<?php endif; ?>
+
 	<?php if ( ! $templates ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No templates yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
+	<form id="oknl-bulk-tpls" class="ok-bulk-bar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php wp_nonce_field( 'oknl_bulk_templates' ); ?>
+		<input type="hidden" name="action" value="oknl_bulk_templates">
+		<select name="do">
+			<option value=""><?php esc_html_e( 'Bulk actions', 'oikode-newsletter' ); ?></option>
+			<option value="delete"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></option>
+		</select>
+		<button class="ok-btn ok-btn-secondary" type="submit"><?php esc_html_e( 'Apply', 'oikode-newsletter' ); ?></button>
+	</form>
 	<table class="ok-table">
 		<thead><tr>
+			<th class="ok-bulk-check"><input type="checkbox" onclick="var c=this.checked;this.closest('table').querySelectorAll('.ok-bulk-id').forEach(function(x){x.checked=c;});"></th>
 			<th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Default subject', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Trigger', 'oikode-newsletter' ); ?></th>
@@ -139,6 +153,7 @@ $ok_page_desc  = __( 'Reusable mail templates with default subject and layout.',
 		<tbody>
 		<?php foreach ( $templates as $t ) : ?>
 			<tr>
+				<td class="ok-bulk-check"><input type="checkbox" class="ok-bulk-id" name="ids[]" value="<?php echo (int) $t->id; ?>" form="oknl-bulk-tpls"></td>
 				<td><a href="<?php echo esc_url( $base . '&edit=' . (int) $t->id ); ?>"><strong><?php echo esc_html( $t->name ); ?></strong></a></td>
 				<td><?php echo esc_html( $t->subject ?: '—' ); ?></td>
 				<td><?php echo esc_html( $t->trigger_type ); ?></td>

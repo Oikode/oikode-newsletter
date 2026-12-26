@@ -153,4 +153,13 @@ final class SubscriberRepository {
 			[ '%d', '%d' ]
 		);
 	}
+
+	public static function remove_from_group( int $subscriber_id, int $group_id ): void {
+		global $wpdb;
+		$wpdb->delete(
+			$wpdb->prefix . 'oknl_subscriber_groups',
+			[ 'subscriber_id' => $subscriber_id, 'group_id' => $group_id ],
+			[ '%d', '%d' ]
+		);
+	}
 }

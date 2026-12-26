@@ -116,11 +116,35 @@ $ok_page_desc  = sprintf( /* translators: %d: count */ __( '%d entries', 'oikode
 		<button class="ok-btn ok-btn-secondary" type="submit"><?php esc_html_e( 'Filter', 'oikode-newsletter' ); ?></button>
 	</form>
 
+	<?php if ( isset( $_GET['bulked'] ) ) : ?>
+		<div class="ok-notice ok-notice-success"><p><?php echo esc_html( sprintf( /* translators: %d: number of items */ __( '%d entries processed.', 'oikode-newsletter' ), absint( $_GET['bulked'] ) ) ); ?></p></div>
+	<?php endif; ?>
+
 	<?php if ( ! $subs ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No subscribers found.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
+	<form id="oknl-bulk-subs" class="ok-bulk-bar" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php wp_nonce_field( 'oknl_bulk_subscribers' ); ?>
+		<input type="hidden" name="action" value="oknl_bulk_subscribers">
+		<select name="do">
+			<option value=""><?php esc_html_e( 'Bulk actions', 'oikode-newsletter' ); ?></option>
+			<option value="activate"><?php esc_html_e( 'Activate', 'oikode-newsletter' ); ?></option>
+			<option value="deactivate"><?php esc_html_e( 'Deactivate', 'oikode-newsletter' ); ?></option>
+			<option value="group_add"><?php esc_html_e( 'Add to group', 'oikode-newsletter' ); ?></option>
+			<option value="group_remove"><?php esc_html_e( 'Remove from group', 'oikode-newsletter' ); ?></option>
+			<option value="delete"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></option>
+		</select>
+		<select name="group_id">
+			<option value="0"><?php esc_html_e( '— Group —', 'oikode-newsletter' ); ?></option>
+			<?php foreach ( $groups as $g ) : ?>
+				<option value="<?php echo (int) $g->id; ?>"><?php echo esc_html( $g->name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<button class="ok-btn ok-btn-secondary" type="submit"><?php esc_html_e( 'Apply', 'oikode-newsletter' ); ?></button>
+	</form>
 	<table class="ok-table">
 		<thead><tr>
+			<th class="ok-bulk-check"><input type="checkbox" onclick="var c=this.checked;this.closest('table').querySelectorAll('.ok-bulk-id').forEach(function(x){x.checked=c;});"></th>
 			<th><?php esc_html_e( 'Email', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Status', 'oikode-newsletter' ); ?></th>
@@ -135,6 +159,7 @@ $ok_page_desc  = sprintf( /* translators: %d: count */ __( '%d entries', 'oikode
 			foreach ( $gids as $gid ) { $g = GroupRepository::get( $gid ); if ( $g ) { $gnames[] = $g->name; } }
 			?>
 			<tr>
+				<td class="ok-bulk-check"><input type="checkbox" class="ok-bulk-id" name="ids[]" value="<?php echo (int) $sub->id; ?>" form="oknl-bulk-subs"></td>
 				<td><a href="<?php echo esc_url( $base . '&edit=' . (int) $sub->id ); ?>"><strong><?php echo esc_html( $sub->email ); ?></strong></a></td>
 				<td><?php echo esc_html( trim( $sub->first_name . ' ' . $sub->last_name ) ?: '—' ); ?></td>
 				<td><span class="ok-badge ok-badge-<?php echo 'active' === $sub->status ? 'success' : ( 'pending' === $sub->status ? 'warning' : 'secondary' ); ?>"><?php echo esc_html( Subscriber::status_label( $sub->status ) ); ?></span></td>
