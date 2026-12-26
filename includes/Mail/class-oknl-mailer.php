@@ -126,7 +126,7 @@ final class Mailer {
 		$text_color = self::style_color( $styles['text_color'] ?? '', '#374151' );
 		$radius     = isset( $styles['radius'] )  ? max( 0, min( 24, (int) $styles['radius'] ) )  : 6;
 		$padding    = isset( $styles['padding'] ) ? max( 0, min( 64, (int) $styles['padding'] ) ) : 24;
-		$width      = isset( $styles['width'] )   ? max( 400, min( 1200, (int) $styles['width'] ) ) : 600;
+		$width      = isset( $styles['width'] )   ? max( 400, min( 1200, (int) $styles['width'] ) ) : 800;
 		$font       = self::style_font( (string) ( $styles['font_family'] ?? '' ) );
 		self::$render_link_color = self::style_color( $styles['link_color'] ?? '', '#3b82f6' );
 

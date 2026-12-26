@@ -48,7 +48,7 @@
 	};
 	var STYLE_DEFAULTS = {
 		bg_color: '#f0f0f0', content_bg: '#ffffff', text_color: '#374151',
-		link_color: '#3b82f6', width: 600, radius: 6, padding: 24, font_family: 'system'
+		link_color: '#3b82f6', width: 800, radius: 6, padding: 24, font_family: 'system'
 	};
 
 	var COLOR_KEYS = [ 'color', 'bg_color', 'text_color', 'link_color', 'content_bg' ];
@@ -350,7 +350,7 @@
 			var VP_ICONS  = { desktop: 'desktop', mail: 'email-alt', mobile: 'smartphone' };
 			function applyViewport( v ) {
 				ui.viewport = v;
-				var mw = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 600, 10 ) ) );
+				var mw = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 800, 10 ) ) );
 				var cv = mount.querySelector( '.oknl-ed-canvas' );
 				if ( cv ) { cv.classList.toggle( 'is-mobile', 'mobile' === v ); }
 				var fl = mount.querySelector( '.oknl-ed-flist' );
@@ -379,7 +379,7 @@
 
 			var list = el( 'div', 'oknl-ed-flist' );
 			// Blattbreite je Ansicht: desktop=volle Breite, mail=konfigurierte Mail-Breite, mobile=375px.
-			var mailW = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 600, 10 ) ) );
+			var mailW = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 800, 10 ) ) );
 			list.style.maxWidth = 'mobile' === ui.viewport ? '375px' : ( 'mail' === ui.viewport ? mailW + 'px' : 'none' );
 			if ( ! state.blocks.length ) {
 				list.appendChild( el( 'p', 'oknl-ed-empty', esc( T.dropHere || 'Click a block type or drag it here.' ) ) );
