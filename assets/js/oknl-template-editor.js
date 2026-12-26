@@ -358,6 +358,11 @@
 					} );
 					var cv = mount.querySelector( '.oknl-ed-canvas' );
 					if ( cv ) { cv.classList.toggle( 'is-mobile', 'mobile' === v ); }
+					var fl = mount.querySelector( '.oknl-ed-flist' );
+					if ( fl ) {
+						var mw = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 600, 10 ) ) );
+						fl.style.maxWidth = ( 'mobile' === v ? 375 : mw ) + 'px';
+					}
 				} );
 				tools.appendChild( vb );
 			} );
@@ -372,6 +377,9 @@
 			var box = el( 'div', 'oknl-ed-canvas' + ( 'mobile' === ui.viewport ? ' is-mobile' : '' ) );
 
 			var list = el( 'div', 'oknl-ed-flist' );
+			// Blattbreite = konfigurierte Mail-Breite (bzw. 375px im Mobile-Modus).
+			var mailW = Math.max( 400, Math.min( 1200, parseInt( state.styles.width || 600, 10 ) ) );
+			list.style.maxWidth = ( 'mobile' === ui.viewport ? 375 : mailW ) + 'px';
 			if ( ! state.blocks.length ) {
 				list.appendChild( el( 'p', 'oknl-ed-empty', esc( T.dropHere || 'Click a block type or drag it here.' ) ) );
 			}
