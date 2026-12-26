@@ -12,7 +12,6 @@ use Oikode\Newsletter\Storage\GroupRepository;
 defined( 'ABSPATH' ) || exit;
 
 $edit_id = absint( $_GET['edit'] ?? 0 );
-$is_new  = ! empty( $_GET['new'] );
 $edit    = $edit_id ? SubscriberRepository::get( $edit_id ) : null;
 $groups  = GroupRepository::list();
 $base    = admin_url( 'admin.php?page=' . Menu::SLUG_SUBS );
@@ -93,14 +92,12 @@ $total = SubscriberRepository::count( $args );
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></h2>
 	<p class="ok-section-description"><?php echo esc_html( sprintf( /* translators: %d: count */ __( '%d entries', 'oikode-newsletter' ), $total ) ); ?></p>
-	<a class="ok-btn <?php echo $is_new ? 'ok-btn-secondary' : 'ok-btn-primary'; ?>" href="<?php echo esc_url( $is_new ? $base : $base . '&new=1' ); ?>"><?php echo $is_new ? esc_html__( 'Close', 'oikode-newsletter' ) : esc_html__( 'New subscriber', 'oikode-newsletter' ); ?></a>
 </div>
 
-<?php if ( $is_new ) : ?>
-	<?php $render_form( null ); ?>
-<?php endif; ?>
-
 <div class="ok-card ok-card-wide">
+	<div class="oknl-card-toolbar">
+		<button type="button" class="ok-btn ok-btn-primary" data-oknl-modal="oknl-modal-new-sub"><?php esc_html_e( 'New subscriber', 'oikode-newsletter' ); ?></button>
+	</div>
 	<form method="get" class="ok-filters">
 		<input type="hidden" name="page" value="<?php echo esc_attr( Menu::SLUG_SUBS ); ?>">
 		<select name="status">
@@ -157,4 +154,14 @@ $total = SubscriberRepository::count( $args );
 		</tbody>
 	</table>
 	<?php endif; ?>
+</div>
+
+<div class="oknl-modal" id="oknl-modal-new-sub" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'New subscriber', 'oikode-newsletter' ); ?>">
+	<div class="oknl-modal-card">
+		<div class="oknl-modal-head">
+			<h3><?php esc_html_e( 'New subscriber', 'oikode-newsletter' ); ?></h3>
+			<button type="button" class="oknl-modal-x" data-oknl-close aria-label="<?php esc_attr_e( 'Close', 'oikode-newsletter' ); ?>">✕</button>
+		</div>
+		<?php $render_form( null ); ?>
+	</div>
 </div>

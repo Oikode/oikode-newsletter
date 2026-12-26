@@ -70,9 +70,10 @@ final class Menu {
 		}
 		$css = OKNL_DIR . 'assets/css/oknl-admin.css';
 		wp_enqueue_style( 'oknl-admin', OKNL_URL . 'assets/css/oknl-admin.css', [], (string) filemtime( $css ) );
+		$ajs = OKNL_DIR . 'assets/js/oknl-admin.js';
+		wp_enqueue_script( 'oknl-admin', OKNL_URL . 'assets/js/oknl-admin.js', [], (string) filemtime( $ajs ), true );
 
-		$edit_mode = ! empty( $_GET['new'] ) || ! empty( $_GET['edit'] );
-		if ( $edit_mode && in_array( $page, [ self::SLUG_TEMPLATES, self::SLUG_SEND ], true ) ) {
+		if ( in_array( $page, [ self::SLUG_TEMPLATES, self::SLUG_SEND ], true ) ) {
 			$js = OKNL_DIR . 'assets/js/oknl-template-editor.js';
 			wp_enqueue_script( 'oknl-template-editor', OKNL_URL . 'assets/js/oknl-template-editor.js', [], (string) filemtime( $js ), true );
 			wp_localize_script( 'oknl-template-editor', 'oknlEditor', [

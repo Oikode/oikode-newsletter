@@ -21,12 +21,7 @@ $groups      = GroupRepository::list();
 $total_active = SubscriberRepository::count( [ 'status' => 'active' ] );
 
 /* ── EDITOR ─────────────────────────────────────────────────────────────── */
-if ( $edit_id || $is_new ) :
-	$draft = $edit_id ? CampaignRepository::get( $edit_id ) : null;
-	if ( $edit_id && ! $draft ) {
-		echo '<div class="ok-notice ok-notice-error">' . esc_html__( 'Campaign not found.', 'oikode-newsletter' ) . '</div>';
-		return;
-	}
+$render_editor = static function ( ?object $draft ) use ( $base, $templates, $groups, $total_active ) {
 	$tpl_id    = $draft ? (int) $draft->template_id : absint( $_GET['tpl'] ?? 0 );
 	$group_sel = $draft ? CampaignRepository::group_ids( $draft ) : null;
 	$subject   = $draft->subject ?? '';
@@ -35,11 +30,6 @@ if ( $edit_id || $is_new ) :
 	$content   = $draft->content_html ?? '';
 	$sched     = $draft->scheduled_at ?? '';
 	?>
-<div class="ok-section-header">
-	<h2><?php echo $draft ? esc_html__( 'Edit campaign', 'oikode-newsletter' ) : esc_html__( 'New newsletter', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
-</div>
-
 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 <div class="ok-card">
 		<?php wp_nonce_field( 'oknl_save_campaign' ); ?>
@@ -124,6 +114,21 @@ if ( $edit_id || $is_new ) :
 	<p class="description"><?php esc_html_e( 'Sends the saved campaign content (or template) to a single address.', 'oikode-newsletter' ); ?></p>
 </div>
 	<?php
+};
+
+if ( $edit_id ) :
+	$draft = CampaignRepository::get( $edit_id );
+	if ( ! $draft ) {
+		echo '<div class="ok-notice ok-notice-error">' . esc_html__( 'Campaign not found.', 'oikode-newsletter' ) . '</div>';
+		return;
+	}
+	?>
+<div class="ok-section-header">
+	<h2><?php esc_html_e( 'Edit campaign', 'oikode-newsletter' ); ?></h2>
+	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
+</div>
+	<?php
+	$render_editor( $draft );
 	return;
 endif;
 
@@ -133,10 +138,12 @@ $campaigns = CampaignRepository::list( 100 );
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Newsletter', 'oikode-newsletter' ); ?></h2>
 	<p class="ok-section-description"><?php esc_html_e( 'Newsletter issues with content, recipients and delivery status. Reusable designs live under Templates.', 'oikode-newsletter' ); ?></p>
-	<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New newsletter', 'oikode-newsletter' ); ?></a>
 </div>
 
 <div class="ok-card ok-card-wide">
+	<div class="oknl-card-toolbar">
+		<button type="button" class="ok-btn ok-btn-primary" data-oknl-modal="oknl-modal-new-nl"><?php esc_html_e( 'New newsletter', 'oikode-newsletter' ); ?></button>
+	</div>
 	<?php if ( ! $campaigns ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No newsletters yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
@@ -190,4 +197,14 @@ $campaigns = CampaignRepository::list( 100 );
 		</tbody>
 	</table>
 	<?php endif; ?>
+</div>
+
+<div class="oknl-modal oknl-modal-wide<?php echo $is_new ? ' is-open' : ''; ?>" id="oknl-modal-new-nl" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'New newsletter', 'oikode-newsletter' ); ?>">
+	<div class="oknl-modal-card">
+		<div class="oknl-modal-head">
+			<h3><?php esc_html_e( 'New newsletter', 'oikode-newsletter' ); ?></h3>
+			<button type="button" class="oknl-modal-x" data-oknl-close aria-label="<?php esc_attr_e( 'Close', 'oikode-newsletter' ); ?>">✕</button>
+		</div>
+		<?php $render_editor( null ); ?>
+	</div>
 </div>

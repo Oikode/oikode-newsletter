@@ -10,44 +10,19 @@ use Oikode\Newsletter\Storage\GroupRepository;
 defined( 'ABSPATH' ) || exit;
 
 $groups = GroupRepository::list();
+$base   = admin_url( 'admin.php?page=' . Menu::SLUG_GROUPS );
 ?>
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Groups', 'oikode-newsletter' ); ?></h2>
 	<p class="ok-section-description"><?php esc_html_e( 'Distribution lists for campaigns and signup forms.', 'oikode-newsletter' ); ?></p>
 </div>
 
-<div class="ok-cards ok-cards-2col">
-<div class="ok-card">
-	<h3><?php esc_html_e( 'All groups', 'oikode-newsletter' ); ?></h3>
-	<?php if ( ! $groups ) : ?>
-		<p class="ok-empty"><?php esc_html_e( 'No groups yet.', 'oikode-newsletter' ); ?></p>
-	<?php else : ?>
-	<table class="ok-table">
-		<thead><tr><th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Visibility', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Forms', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></th><th></th></tr></thead>
-		<tbody>
-		<?php foreach ( $groups as $g ) : ?>
-			<tr>
-				<td><strong><?php echo esc_html( $g->name ); ?></strong><br><span class="ok-card-meta"><?php echo esc_html( (string) $g->description ); ?></span></td>
-				<td><span class="ok-badge ok-badge-<?php echo 'public' === $g->visibility ? 'info' : 'secondary'; ?>"><?php echo esc_html( $g->visibility ); ?></span></td>
-				<td><?php echo $g->forms_enabled ? '✓' : '—'; ?></td>
-				<td><?php echo (int) $g->subscriber_count; ?></td>
-				<td class="ok-actions">
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete? Assignments are removed too.', 'oikode-newsletter' ) ); ?>');">
-						<?php wp_nonce_field( 'oknl_delete_group' ); ?>
-						<input type="hidden" name="action" value="oknl_delete_group">
-						<input type="hidden" name="id" value="<?php echo (int) $g->id; ?>">
-						<button class="ok-btn ok-btn-small ok-btn-danger" type="submit"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></button>
-					</form>
-				</td>
-			</tr>
-		<?php endforeach; ?>
-		</tbody>
-	</table>
-	<?php endif; ?>
-</div>
-
-<div class="ok-card">
-	<h3><?php esc_html_e( 'New group', 'oikode-newsletter' ); ?></h3>
+<div class="oknl-modal" id="oknl-modal-new-group" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'New group', 'oikode-newsletter' ); ?>">
+	<div class="oknl-modal-card">
+		<div class="oknl-modal-head">
+			<h3><?php esc_html_e( 'New group', 'oikode-newsletter' ); ?></h3>
+			<button type="button" class="oknl-modal-x" data-oknl-close aria-label="<?php esc_attr_e( 'Close', 'oikode-newsletter' ); ?>">✕</button>
+		</div>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php wp_nonce_field( 'oknl_save_group' ); ?>
 		<input type="hidden" name="action" value="oknl_save_group">
@@ -74,5 +49,37 @@ $groups = GroupRepository::list();
 		</table>
 		<p><button type="submit" class="ok-btn ok-btn-primary"><?php esc_html_e( 'Create group', 'oikode-newsletter' ); ?></button></p>
 	</form>
+	</div>
 </div>
+
+<div class="ok-card ok-card-wide">
+	<div class="oknl-card-toolbar">
+		<button type="button" class="ok-btn ok-btn-primary" data-oknl-modal="oknl-modal-new-group"><?php esc_html_e( 'New group', 'oikode-newsletter' ); ?></button>
+	</div>
+	<h3><?php esc_html_e( 'All groups', 'oikode-newsletter' ); ?></h3>
+	<?php if ( ! $groups ) : ?>
+		<p class="ok-empty"><?php esc_html_e( 'No groups yet.', 'oikode-newsletter' ); ?></p>
+	<?php else : ?>
+	<table class="ok-table">
+		<thead><tr><th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Visibility', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Forms', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></th><th></th></tr></thead>
+		<tbody>
+		<?php foreach ( $groups as $g ) : ?>
+			<tr>
+				<td><strong><?php echo esc_html( $g->name ); ?></strong><br><span class="ok-card-meta"><?php echo esc_html( (string) $g->description ); ?></span></td>
+				<td><span class="ok-badge ok-badge-<?php echo 'public' === $g->visibility ? 'info' : 'secondary'; ?>"><?php echo esc_html( $g->visibility ); ?></span></td>
+				<td><?php echo $g->forms_enabled ? '✓' : '—'; ?></td>
+				<td><?php echo (int) $g->subscriber_count; ?></td>
+				<td class="ok-actions">
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete? Assignments are removed too.', 'oikode-newsletter' ) ); ?>');">
+						<?php wp_nonce_field( 'oknl_delete_group' ); ?>
+						<input type="hidden" name="action" value="oknl_delete_group">
+						<input type="hidden" name="id" value="<?php echo (int) $g->id; ?>">
+						<button class="ok-btn ok-btn-small ok-btn-danger" type="submit"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></button>
+					</form>
+				</td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php endif; ?>
 </div>

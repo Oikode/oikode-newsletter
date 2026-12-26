@@ -10,17 +10,11 @@ use Oikode\Newsletter\Storage\TemplateRepository;
 defined( 'ABSPATH' ) || exit;
 
 $edit_id = absint( $_GET['edit'] ?? 0 );
-$is_new  = ! empty( $_GET['new'] );
 $edit    = $edit_id ? TemplateRepository::get( $edit_id ) : null;
 $base    = admin_url( 'admin.php?page=' . Menu::SLUG_TEMPLATES );
 
-if ( $edit || $is_new ) :
+$render_form = static function ( ?object $edit ) use ( $base ) {
 	?>
-<div class="ok-section-header">
-	<h2><?php echo $edit ? esc_html__( 'Edit template', 'oikode-newsletter' ) : esc_html__( 'New template', 'oikode-newsletter' ); ?></h2>
-	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
-</div>
-
 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 <div class="ok-card">
 		<?php wp_nonce_field( 'oknl_save_template' ); ?>
@@ -86,6 +80,16 @@ if ( $edit || $is_new ) :
 </div>
 </form>
 	<?php
+};
+
+if ( $edit ) :
+	?>
+<div class="ok-section-header">
+	<h2><?php esc_html_e( 'Edit template', 'oikode-newsletter' ); ?></h2>
+	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
+</div>
+	<?php
+	$render_form( $edit );
 	return;
 endif;
 
@@ -94,10 +98,12 @@ $templates = TemplateRepository::list();
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Templates', 'oikode-newsletter' ); ?></h2>
 	<p class="ok-section-description"><?php esc_html_e( 'Reusable mail templates with default subject and layout.', 'oikode-newsletter' ); ?></p>
-	<a class="ok-btn ok-btn-primary" href="<?php echo esc_url( $base . '&new=1' ); ?>"><?php esc_html_e( 'New template', 'oikode-newsletter' ); ?></a>
 </div>
 
 <div class="ok-card ok-card-wide">
+	<div class="oknl-card-toolbar">
+		<button type="button" class="ok-btn ok-btn-primary" data-oknl-modal="oknl-modal-new-tpl"><?php esc_html_e( 'New template', 'oikode-newsletter' ); ?></button>
+	</div>
 	<?php if ( ! $templates ) : ?>
 		<p class="ok-empty"><?php esc_html_e( 'No templates yet.', 'oikode-newsletter' ); ?></p>
 	<?php else : ?>
@@ -133,4 +139,14 @@ $templates = TemplateRepository::list();
 		</tbody>
 	</table>
 	<?php endif; ?>
+</div>
+
+<div class="oknl-modal oknl-modal-wide" id="oknl-modal-new-tpl" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'New template', 'oikode-newsletter' ); ?>">
+	<div class="oknl-modal-card">
+		<div class="oknl-modal-head">
+			<h3><?php esc_html_e( 'New template', 'oikode-newsletter' ); ?></h3>
+			<button type="button" class="oknl-modal-x" data-oknl-close aria-label="<?php esc_attr_e( 'Close', 'oikode-newsletter' ); ?>">✕</button>
+		</div>
+		<?php $render_form( null ); ?>
+	</div>
 </div>
