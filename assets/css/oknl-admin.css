@@ -1945,3 +1945,7 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 /* Mail-Sheet: die Blockliste wird zum zentrierten Dokument */
 .oknl-ed-flist { width: 100%; max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid var(--ok-admin-border-light); border-radius: var(--ok-admin-radius); padding: 16px 14px; }
 .oknl-ed-canvas.is-mobile .oknl-ed-flist { max-width: 375px; }
+
+/* Canvas-Controls in der Topbar */
+.oknl-ed-topbar-actions .oknl-ed-chead-tools { margin-left: 0; padding-right: 10px; border-right: 1px solid var(--ok-admin-border-light); }
+.oknl-ed-canvas { border-radius: var(--ok-admin-radius-lg) var(--ok-admin-radius-lg) 0 0; }

@@ -341,26 +341,35 @@
 				} );
 		}
 
-		function renderCanvas() {
-			var box = el( 'div', 'oknl-ed-canvas' + ( 'mobile' === ui.viewport ? ' is-mobile' : '' ) );
-
-			var phead = el( 'div', 'oknl-ed-chead' );
-			phead.appendChild( el( 'span', 'oknl-ed-ctitle', esc( T.content || 'Content' ) ) );
+		// Viewport-Toggle + Preview wandern in die Topbar (vor den Save-Buttons).
+		function mountTopbarTools() {
+			var actions = document.querySelector( '.oknl-ed-topbar-actions' );
+			if ( ! actions || actions.querySelector( '.oknl-ed-chead-tools' ) ) { return; }
 			var tools = el( 'span', 'oknl-ed-chead-tools' );
 			[ 'desktop', 'mobile' ].forEach( function ( v ) {
 				var vb = el( 'button', 'oknl-ed-mini' + ( ui.viewport === v ? ' is-active' : '' ),
 					'<span class="dashicons dashicons-' + ( 'desktop' === v ? 'desktop' : 'smartphone' ) + '"></span>' );
 				vb.type = 'button';
 				vb.title = T[ v ] || v;
-				vb.addEventListener( 'click', function () { ui.viewport = v; render(); } );
+				vb.addEventListener( 'click', function () {
+					ui.viewport = v;
+					tools.querySelectorAll( '.oknl-ed-mini' ).forEach( function ( b2, i ) {
+						b2.classList.toggle( 'is-active', [ 'desktop', 'mobile' ][ i ] === v );
+					} );
+					var cv = mount.querySelector( '.oknl-ed-canvas' );
+					if ( cv ) { cv.classList.toggle( 'is-mobile', 'mobile' === v ); }
+				} );
 				tools.appendChild( vb );
 			} );
 			var pv = el( 'button', 'oknl-ed-mini', esc( T.preview || 'Preview' ) );
 			pv.type = 'button';
 			pv.addEventListener( 'click', openPreview );
 			tools.appendChild( pv );
-			phead.appendChild( tools );
-			box.appendChild( phead );
+			actions.insertBefore( tools, actions.firstChild );
+		}
+
+		function renderCanvas() {
+			var box = el( 'div', 'oknl-ed-canvas' + ( 'mobile' === ui.viewport ? ' is-mobile' : '' ) );
 
 			var list = el( 'div', 'oknl-ed-flist' );
 			if ( ! state.blocks.length ) {
@@ -816,6 +825,7 @@
 
 		sync();
 		render();
+		mountTopbarTools();
 	}
 
 	mounts.forEach( init );
