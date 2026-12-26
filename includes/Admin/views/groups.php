@@ -1,0 +1,78 @@
+<?php
+/**
+ * View: Gruppen — Liste + Anlage-Formular.
+ */
+
+namespace Oikode\Newsletter\Admin;
+
+use Oikode\Newsletter\Storage\GroupRepository;
+
+defined( 'ABSPATH' ) || exit;
+
+$groups = GroupRepository::list();
+?>
+<div class="ok-section-header">
+	<h2><?php esc_html_e( 'Groups', 'oikode-newsletter' ); ?></h2>
+	<p class="ok-section-description"><?php esc_html_e( 'Distribution lists for campaigns and signup forms.', 'oikode-newsletter' ); ?></p>
+</div>
+
+<div class="ok-cards ok-cards-2col">
+<div class="ok-card">
+	<h3><?php esc_html_e( 'All groups', 'oikode-newsletter' ); ?></h3>
+	<?php if ( ! $groups ) : ?>
+		<p class="ok-empty"><?php esc_html_e( 'No groups yet.', 'oikode-newsletter' ); ?></p>
+	<?php else : ?>
+	<table class="wp-list-table widefat striped">
+		<thead><tr><th><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Visibility', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Forms', 'oikode-newsletter' ); ?></th><th><?php esc_html_e( 'Subscribers', 'oikode-newsletter' ); ?></th><th></th></tr></thead>
+		<tbody>
+		<?php foreach ( $groups as $g ) : ?>
+			<tr>
+				<td><strong><?php echo esc_html( $g->name ); ?></strong><br><span class="ok-card-meta"><?php echo esc_html( (string) $g->description ); ?></span></td>
+				<td><span class="ok-badge ok-badge-<?php echo 'public' === $g->visibility ? 'info' : 'secondary'; ?>"><?php echo esc_html( $g->visibility ); ?></span></td>
+				<td><?php echo $g->forms_enabled ? '✓' : '—'; ?></td>
+				<td><?php echo (int) $g->subscriber_count; ?></td>
+				<td>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete? Assignments are removed too.', 'oikode-newsletter' ) ); ?>');">
+						<?php wp_nonce_field( 'oknl_delete_group' ); ?>
+						<input type="hidden" name="action" value="oknl_delete_group">
+						<input type="hidden" name="id" value="<?php echo (int) $g->id; ?>">
+						<button class="ok-btn ok-btn-small ok-btn-danger" type="submit"><?php esc_html_e( 'Delete', 'oikode-newsletter' ); ?></button>
+					</form>
+				</td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php endif; ?>
+</div>
+
+<div class="ok-card">
+	<h3><?php esc_html_e( 'New group', 'oikode-newsletter' ); ?></h3>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php wp_nonce_field( 'oknl_save_group' ); ?>
+		<input type="hidden" name="action" value="oknl_save_group">
+		<table class="ok-form-table">
+			<tr>
+				<th scope="row"><label for="oknl-gname"><?php esc_html_e( 'Name', 'oikode-newsletter' ); ?></label></th>
+				<td><input type="text" id="oknl-gname" name="name" class="regular-text" required></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="oknl-gdesc"><?php esc_html_e( 'Description', 'oikode-newsletter' ); ?></label></th>
+				<td><textarea id="oknl-gdesc" name="description" class="large-text" rows="2"></textarea></td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Visibility', 'oikode-newsletter' ); ?></th>
+				<td>
+					<label><input type="radio" name="visibility" value="public" checked> <?php esc_html_e( 'public (self-subscribable)', 'oikode-newsletter' ); ?></label><br>
+					<label><input type="radio" name="visibility" value="private"> <?php esc_html_e( 'private (admin only)', 'oikode-newsletter' ); ?></label>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Forms', 'oikode-newsletter' ); ?></th>
+				<td><label><input type="checkbox" name="forms_enabled" value="1"> <?php esc_html_e( 'Available for form signups (oikode-forms)', 'oikode-newsletter' ); ?></label></td>
+			</tr>
+		</table>
+		<p><button type="submit" class="ok-btn ok-btn-primary"><?php esc_html_e( 'Create group', 'oikode-newsletter' ); ?></button></p>
+	</form>
+</div>
+</div>

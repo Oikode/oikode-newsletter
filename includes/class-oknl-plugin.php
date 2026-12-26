@@ -5,6 +5,7 @@
 
 namespace Oikode\Newsletter;
 
+use Oikode\Newsletter\Admin\Menu;
 use Oikode\Newsletter\Support\Updater;
 
 defined( 'ABSPATH' ) || exit;
@@ -19,10 +20,10 @@ final class Plugin {
 
 	public function boot(): void {
 		// Phase B+: Queue-Cron, Mailer, Bounce-Checker
-		// Phase C+: Admin-Menü
 		// Phase D+: Shortcodes, Block, okf-Integration
 
 		if ( is_admin() ) {
+			Menu::register();
 			Updater::instance()->run();
 		}
 	}
