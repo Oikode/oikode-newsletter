@@ -910,6 +910,7 @@ final class Mailer {
 			'{{email}}'            => esc_html( $email ),
 			'{{site_name}}'        => esc_html( get_bloginfo( 'name' ) ),
 			'{{site_url}}'         => esc_url( home_url( '/' ) ),
+			'{{year}}'             => date_i18n( 'Y' ),
 			'{{unsubscribe_link}}' => '<a href="' . esc_url( $unsubscribe_url ) . '">'
 									. esc_html__( 'Unsubscribe', 'oikode-newsletter' )
 									. '</a>',

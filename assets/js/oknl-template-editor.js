@@ -42,7 +42,7 @@
 		spacer:       { height: 24 },
 		columns2:     { ratio: '50-50', cols: [ [], [] ] },
 		social:       { align: 'center', links: [] },
-		footer:       { text: '', align: 'center', color: '#6b7280', font_size: 11 },
+		footer:       { text: '© {{year}} {{site_name}} · {{unsubscribe_link}}', align: 'center', color: '#6b7280', font_size: 11 },
 		content_area: { text: '' },
 		dynamic:      { placeholder: '{{first_name}}' }
 	};

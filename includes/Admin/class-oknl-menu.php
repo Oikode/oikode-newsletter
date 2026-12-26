@@ -88,6 +88,7 @@ final class Menu {
 					[ 'value' => '{{email}}',            'label' => __( 'Email', 'oikode-newsletter' ) ],
 					[ 'value' => '{{site_name}}',        'label' => __( 'Site name', 'oikode-newsletter' ) ],
 					[ 'value' => '{{site_url}}',         'label' => __( 'Site URL', 'oikode-newsletter' ) ],
+					[ 'value' => '{{year}}',             'label' => __( 'Year', 'oikode-newsletter' ) ],
 					[ 'value' => '{{unsubscribe_link}}', 'label' => __( 'Unsubscribe link', 'oikode-newsletter' ) ],
 					[ 'value' => '{{confirm_link}}',     'label' => __( 'Confirmation link', 'oikode-newsletter' ) ],
 				],
