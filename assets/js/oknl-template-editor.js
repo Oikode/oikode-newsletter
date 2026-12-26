@@ -533,8 +533,54 @@
 			return w;
 		}
 
+		// WP-Mediathek statt URL-Textfeld für Bild-Blöcke.
+		function renderMediaPicker( obj ) {
+			var wrap = el( 'div', 'oknl-ed-media' );
+			var prev = el( 'div', 'oknl-ed-media-prev' );
+			function paint() {
+				prev.innerHTML = obj.url ? '<img src="' + esc( obj.url ) + '" alt="">' : '';
+			}
+			var choose = el( 'button', 'oknl-ed-mini' );
+			choose.type = 'button';
+			var rm = el( 'button', 'oknl-ed-mini danger', esc( T.removeImage || 'Remove' ) );
+			rm.type = 'button';
+			function paintButtons() {
+				choose.textContent = obj.url ? ( T.changeImage || 'Change image' ) : ( T.chooseImage || 'Choose image' );
+				rm.style.display = obj.url ? '' : 'none';
+			}
+			paint();
+			paintButtons();
+			choose.addEventListener( 'click', function () {
+				var frame = wp.media( { title: T.chooseImage || 'Choose image', library: { type: 'image' }, multiple: false, button: { text: T.chooseImage || 'Choose image' } } );
+				frame.on( 'select', function () {
+					var att = frame.state().get( 'selection' ).first().toJSON();
+					obj.url = att.url;
+					if ( ! obj.alt && att.alt ) { obj.alt = att.alt; }
+					paint();
+					paintButtons();
+					changed();
+				} );
+				frame.open();
+			} );
+			rm.addEventListener( 'click', function () {
+				obj.url = '';
+				paint();
+				paintButtons();
+				changed();
+			} );
+			var btns = el( 'div', 'oknl-ed-media-btns' );
+			btns.appendChild( choose );
+			btns.appendChild( rm );
+			wrap.appendChild( prev );
+			wrap.appendChild( btns );
+			return wrap;
+		}
+
 		function renderProp( obj, key ) {
 			var input;
+			if ( 'url' === key && 'image' === obj.type ) {
+				return propWrap( key, renderMediaPicker( obj ) );
+			}
 			if ( COLOR_KEYS.indexOf( key ) >= 0 ) {
 				input = el( 'input' );
 				input.type = 'color';

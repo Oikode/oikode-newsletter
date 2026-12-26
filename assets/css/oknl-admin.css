@@ -1882,3 +1882,9 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 .oknl-ed-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--ok-admin-border-light); }
 .oknl-ed-modal-title { font-weight: 600; font-size: 13px; }
 .oknl-ed-modal-body { padding: 14px 16px; overflow-y: auto; }
+
+/* === Editor: Media-Picker === */
+.oknl-ed-media-prev { border: 1px dashed var(--ok-admin-border-light); border-radius: var(--ok-admin-radius); background: var(--ok-admin-bg-subtle); min-height: 40px; display: flex; align-items: center; justify-content: center; }
+.oknl-ed-media-prev:empty::after { content: '🖼'; opacity: .4; font-size: 18px; }
+.oknl-ed-media-prev img { max-width: 100%; height: auto; display: block; }
+.oknl-ed-media-btns { display: flex; gap: 6px; margin-top: 6px; }

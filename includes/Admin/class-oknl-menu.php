@@ -75,6 +75,7 @@ final class Menu {
 
 		$edit_mode = ! empty( $_GET['new'] ) || ! empty( $_GET['edit'] );
 		if ( $edit_mode && in_array( $page, [ self::SLUG_TEMPLATES, self::SLUG_SEND ], true ) ) {
+			wp_enqueue_media();
 			$js = OKNL_DIR . 'assets/js/oknl-template-editor.js';
 			wp_enqueue_script( 'oknl-template-editor', OKNL_URL . 'assets/js/oknl-template-editor.js', [], (string) filemtime( $js ), true );
 			wp_localize_script( 'oknl-template-editor', 'oknlEditor', [
@@ -99,6 +100,9 @@ final class Menu {
 					'group_columns' => __( 'Columns', 'oikode-newsletter' ),
 					'group_layout'  => __( 'Layout', 'oikode-newsletter' ),
 					'styles'        => __( 'Styles', 'oikode-newsletter' ),
+					'chooseImage'   => __( 'Choose image', 'oikode-newsletter' ),
+					'changeImage'   => __( 'Change image', 'oikode-newsletter' ),
+					'removeImage'   => __( 'Remove', 'oikode-newsletter' ),
 				],
 				'settingsI18n'  => [
 					'text'        => __( 'Text', 'oikode-newsletter' ),
