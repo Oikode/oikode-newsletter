@@ -327,6 +327,16 @@
 		/* ---- Canvas (links) ---- */
 		function openPreview() {
 			var w = window.open( 'about:blank', '_blank' );
+			if ( ! w ) {
+				window.alert( T.popup_blocked || 'Popup blocked — please allow popups for this site.' );
+				return;
+			}
+			w.document.open();
+			w.document.write( '<p style="font-family:sans-serif;color:#666;padding:40px;text-align:center">&hellip;</p>' );
+			w.document.close();
+			var fail = function ( msg ) {
+				w.document.body.innerHTML = '<p style="font-family:sans-serif;color:#b91c1c;padding:40px">' + esc( msg ) + '</p>';
+			};
 			var fd = new FormData();
 			fd.append( 'action', 'oknl_render_blocks' );
 			fd.append( 'nonce', data.nonce );
@@ -334,11 +344,14 @@
 			fetch( data.ajaxurl, { method: 'POST', credentials: 'same-origin', body: fd } )
 				.then( function ( r ) { return r.json(); } )
 				.then( function ( res ) {
-					if ( ! res.success || ! w ) { return; }
-					w.document.open();
-					w.document.write( res.data.doc );
-					w.document.close();
-				} );
+					if ( ! res.success || ! res.data || ! res.data.doc ) {
+						fail( ( res.data && res.data.message ) || 'Preview failed.' );
+						return;
+					}
+					var blob = new Blob( [ res.data.doc ], { type: 'text/html' } );
+					w.location.href = URL.createObjectURL( blob );
+				} )
+				.catch( function () { fail( 'Preview request failed.' ); } );
 		}
 
 		// Viewport-Toggle + Preview wandern in die Topbar (vor den Save-Buttons).
