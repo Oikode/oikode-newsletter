@@ -49,7 +49,7 @@ if ( $edit_id || $is_new ) :
 	<div class="ok-card ok-card-wide" data-oknl-tabscope>
 		<div class="oknl-ed-topbar">
 			<label for="oknl-c-subject"><?php esc_html_e( 'Subject', 'oikode-newsletter' ); ?> *</label>
-			<input type="text" id="oknl-c-subject" name="subject" class="ok-form-input" required value="<?php echo esc_attr( $subject ); ?>">
+			<input type="text" id="oknl-c-subject" name="subject" class="ok-form-input" required value="<?php echo esc_attr( $subject ); ?>" title="<?php echo esc_attr__( 'Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}.', 'oikode-newsletter' ); ?>">
 			<div class="oknl-ed-topbar-actions">
 				<button type="submit" name="mode" value="draft" class="ok-btn ok-btn-secondary"><?php esc_html_e( 'Save draft', 'oikode-newsletter' ); ?></button>
 				<button type="submit" name="mode" value="schedule" class="ok-btn ok-btn-secondary"><?php esc_html_e( 'Schedule', 'oikode-newsletter' ); ?></button>

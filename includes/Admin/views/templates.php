@@ -63,7 +63,10 @@ if ( $edit || $is_new ) :
 						<table class="ok-form-table">
 							<tr>
 								<th scope="row"><label for="oknl-tpl-subject"><?php esc_html_e( 'Default subject', 'oikode-newsletter' ); ?></label></th>
-								<td><input type="text" id="oknl-tpl-subject" name="subject" class="ok-form-input" value="<?php echo esc_attr( $edit->subject ?? '' ); ?>"></td>
+								<td>
+									<input type="text" id="oknl-tpl-subject" name="subject" class="ok-form-input" value="<?php echo esc_attr( $edit->subject ?? '' ); ?>">
+									<p class="description"><?php esc_html_e( 'Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}.', 'oikode-newsletter' ); ?></p>
+								</td>
 							</tr>
 							<tr>
 								<th scope="row"><label for="oknl-tpl-status"><?php esc_html_e( 'Status', 'oikode-newsletter' ); ?></label></th>
