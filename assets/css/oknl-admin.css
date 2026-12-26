@@ -1739,3 +1739,13 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 .ok-wrap textarea {
 	border-radius: var(--ok-admin-radius);
 }
+
+/* === Aktionszellen: kompakt, kein Umbruch === */
+.ok-table td.ok-actions {
+	width: 1%;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+.ok-table td.ok-actions form {
+	display: inline;
+}

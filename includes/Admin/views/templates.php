@@ -115,7 +115,7 @@ $templates = TemplateRepository::list();
 				<td><?php echo esc_html( $t->trigger_type ); ?></td>
 				<td><span class="ok-badge ok-badge-<?php echo 'active' === $t->status ? 'success' : 'secondary'; ?>"><?php echo esc_html( $t->status ); ?></span></td>
 				<td><?php echo esc_html( $t->created_at ); ?></td>
-				<td>
+				<td class="ok-actions">
 					<a class="ok-btn ok-btn-small ok-btn-secondary" href="<?php echo esc_url( $base . '&edit=' . (int) $t->id ); ?>"><?php esc_html_e( 'Edit', 'oikode-newsletter' ); ?></a>
 					<a class="ok-btn ok-btn-small ok-btn-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=' . Menu::SLUG_SEND . '&new=1&tpl=' . (int) $t->id ) ); ?>"><?php esc_html_e( 'Create newsletter', 'oikode-newsletter' ); ?></a>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete?', 'oikode-newsletter' ) ); ?>');">

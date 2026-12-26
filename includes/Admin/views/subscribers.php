@@ -134,7 +134,7 @@ $total = SubscriberRepository::count( $args );
 				<td><span class="ok-badge ok-badge-<?php echo 'active' === $sub->status ? 'success' : ( 'pending' === $sub->status ? 'warning' : 'secondary' ); ?>"><?php echo esc_html( Subscriber::status_label( $sub->status ) ); ?></span></td>
 				<td><?php echo esc_html( implode( ', ', $gnames ) ?: '—' ); ?></td>
 				<td><?php echo esc_html( $sub->created_at ); ?></td>
-				<td>
+				<td class="ok-actions">
 					<a class="ok-btn ok-btn-small ok-btn-secondary" href="<?php echo esc_url( $base . '&edit=' . (int) $sub->id ); ?>"><?php esc_html_e( 'Edit', 'oikode-newsletter' ); ?></a>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete?', 'oikode-newsletter' ) ); ?>');">
 						<?php wp_nonce_field( 'oknl_delete_subscriber' ); ?>

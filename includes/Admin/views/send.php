@@ -162,7 +162,7 @@ $campaigns = CampaignRepository::list( 100 );
 				<td><?php echo '' !== $label ? esc_html( $label ) : '<em>' . esc_html__( 'All', 'oikode-newsletter' ) . '</em>'; ?><?php echo $c->recipient_count ? ' (' . (int) $c->recipient_count . ')' : ''; ?></td>
 				<td><span class="ok-badge ok-badge-<?php echo esc_attr( Menu::campaign_badge_class( $c->status ) ); ?>"><?php echo esc_html( Menu::campaign_status_label( $c->status ) ); ?></span></td>
 				<td><?php echo esc_html( $date ); ?></td>
-				<td>
+				<td class="ok-actions">
 					<?php if ( 'draft' === $c->status ) : ?>
 						<a class="ok-btn ok-btn-small ok-btn-secondary" href="<?php echo esc_url( $base . '&edit=' . (int) $c->id ); ?>"><?php esc_html_e( 'Edit', 'oikode-newsletter' ); ?></a>
 					<?php endif; ?>

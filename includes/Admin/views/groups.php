@@ -31,7 +31,7 @@ $groups = GroupRepository::list();
 				<td><span class="ok-badge ok-badge-<?php echo 'public' === $g->visibility ? 'info' : 'secondary'; ?>"><?php echo esc_html( $g->visibility ); ?></span></td>
 				<td><?php echo $g->forms_enabled ? '✓' : '—'; ?></td>
 				<td><?php echo (int) $g->subscriber_count; ?></td>
-				<td>
+				<td class="ok-actions">
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Really delete? Assignments are removed too.', 'oikode-newsletter' ) ); ?>');">
 						<?php wp_nonce_field( 'oknl_delete_group' ); ?>
 						<input type="hidden" name="action" value="oknl_delete_group">
