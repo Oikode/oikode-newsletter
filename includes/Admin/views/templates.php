@@ -21,8 +21,8 @@ if ( $edit || $is_new ) :
 	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
 </div>
 
+<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 <div class="ok-card">
-	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php wp_nonce_field( 'oknl_save_template' ); ?>
 		<input type="hidden" name="action" value="oknl_save_template">
 		<input type="hidden" name="id" value="<?php echo (int) ( $edit->id ?? 0 ); ?>">
@@ -65,23 +65,26 @@ if ( $edit || $is_new ) :
 					</select>
 				</td>
 			</tr>
-			<tr>
-				<th scope="row"><label for="oknl-tpl-body"><?php esc_html_e( 'Body (HTML)', 'oikode-newsletter' ); ?></label></th>
-				<td>
-					<textarea id="oknl-tpl-body" name="body_html" class="ok-form-input" rows="14" style="max-width:720px;font-family:monospace"><?php echo esc_textarea( $edit->body_html ?? '' ); ?></textarea>
-					<p class="description">
-						<?php esc_html_e( 'Optional. {{mail_content}} marks where the newsletter content is inserted. Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}, {{confirm_link}}.', 'oikode-newsletter' ); ?>
-						<?php esc_html_e( 'A visual builder will be added in a later phase.', 'oikode-newsletter' ); ?>
-					</p>
-				</td>
-			</tr>
 		</table>
-		<p>
-			<button type="submit" class="ok-btn ok-btn-primary"><?php esc_html_e( 'Save', 'oikode-newsletter' ); ?></button>
-			<a class="ok-btn ok-btn-secondary" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Cancel', 'oikode-newsletter' ); ?></a>
-		</p>
-	</form>
 </div>
+
+<div class="ok-card ok-card-wide">
+	<h3><?php esc_html_e( 'Body', 'oikode-newsletter' ); ?></h3>
+	<input type="hidden" id="oknl-tpl-body-json" name="body_json" value="<?php echo esc_attr( $edit->body_json ?? '' ); ?>">
+	<div data-oknl-editor data-json-field="oknl-tpl-body-json" class="oknl-ed-mount"></div>
+	<details class="oknl-html-source">
+		<summary><?php esc_html_e( 'HTML source (used only when the builder is empty)', 'oikode-newsletter' ); ?></summary>
+		<textarea id="oknl-tpl-body" name="body_html" class="ok-form-input" rows="10" style="max-width:720px;font-family:monospace"><?php echo esc_textarea( empty( $edit->body_json ) ? ( $edit->body_html ?? '' ) : '' ); ?></textarea>
+	</details>
+	<p class="description">
+		<?php esc_html_e( 'Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}, {{confirm_link}}.', 'oikode-newsletter' ); ?>
+	</p>
+	<p>
+		<button type="submit" class="ok-btn ok-btn-primary"><?php esc_html_e( 'Save', 'oikode-newsletter' ); ?></button>
+		<a class="ok-btn ok-btn-secondary" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'Cancel', 'oikode-newsletter' ); ?></a>
+	</p>
+</div>
+</form>
 	<?php
 	return;
 endif;

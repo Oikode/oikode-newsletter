@@ -40,8 +40,8 @@ if ( $edit_id || $is_new ) :
 	<p class="ok-section-description"><a href="<?php echo esc_url( $base ); ?>">&larr; <?php esc_html_e( 'Back to list', 'oikode-newsletter' ); ?></a></p>
 </div>
 
+<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 <div class="ok-card">
-	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php wp_nonce_field( 'oknl_save_campaign' ); ?>
 		<input type="hidden" name="action" value="oknl_save_campaign">
 		<input type="hidden" name="id" value="<?php echo (int) ( $draft->id ?? 0 ); ?>">
@@ -86,13 +86,6 @@ if ( $edit_id || $is_new ) :
 				</td>
 			</tr>
 			<tr>
-				<th scope="row"><label for="oknl-c-content"><?php esc_html_e( 'Content (HTML)', 'oikode-newsletter' ); ?> *</label></th>
-				<td>
-					<textarea id="oknl-c-content" name="content_html" class="ok-form-input" rows="14" style="max-width:720px;font-family:monospace"><?php echo esc_textarea( $content ); ?></textarea>
-					<p class="description"><?php esc_html_e( 'Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}. A visual editor will be added in a later phase.', 'oikode-newsletter' ); ?></p>
-				</td>
-			</tr>
-			<tr>
 				<th scope="row"><label for="oknl-c-sched"><?php esc_html_e( 'Schedule', 'oikode-newsletter' ); ?></label></th>
 				<td>
 					<input type="datetime-local" id="oknl-c-sched" name="scheduled_at" value="<?php echo esc_attr( $sched ? str_replace( ' ', 'T', substr( $sched, 0, 16 ) ) : '' ); ?>">
@@ -100,13 +93,24 @@ if ( $edit_id || $is_new ) :
 				</td>
 			</tr>
 		</table>
-		<p>
-			<button type="submit" name="mode" value="draft" class="ok-btn ok-btn-secondary"><?php esc_html_e( 'Save draft', 'oikode-newsletter' ); ?></button>
-			<button type="submit" name="mode" value="schedule" class="ok-btn ok-btn-secondary"><?php esc_html_e( 'Schedule', 'oikode-newsletter' ); ?></button>
-			<button type="submit" name="mode" value="send" class="ok-btn ok-btn-primary" onclick="return confirm('<?php echo esc_js( __( 'Queue this newsletter for all selected recipients now?', 'oikode-newsletter' ) ); ?>');"><?php esc_html_e( 'Send now', 'oikode-newsletter' ); ?></button>
-		</p>
-	</form>
 </div>
+
+<div class="ok-card ok-card-wide">
+	<h3><?php esc_html_e( 'Content', 'oikode-newsletter' ); ?> *</h3>
+	<input type="hidden" id="oknl-c-content-json" name="content_json" value="<?php echo esc_attr( $draft->content_json ?? '' ); ?>">
+	<div data-oknl-editor data-json-field="oknl-c-content-json" class="oknl-ed-mount"></div>
+	<details class="oknl-html-source">
+		<summary><?php esc_html_e( 'HTML source (used only when the builder is empty)', 'oikode-newsletter' ); ?></summary>
+		<textarea id="oknl-c-content" name="content_html" class="ok-form-input" rows="10" style="max-width:720px;font-family:monospace"><?php echo esc_textarea( empty( $draft->content_json ?? '' ) ? $content : '' ); ?></textarea>
+	</details>
+	<p class="description"><?php esc_html_e( 'Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}.', 'oikode-newsletter' ); ?></p>
+	<p>
+		<button type="submit" name="mode" value="draft" class="ok-btn ok-btn-secondary"><?php esc_html_e( 'Save draft', 'oikode-newsletter' ); ?></button>
+		<button type="submit" name="mode" value="schedule" class="ok-btn ok-btn-secondary"><?php esc_html_e( 'Schedule', 'oikode-newsletter' ); ?></button>
+		<button type="submit" name="mode" value="send" class="ok-btn ok-btn-primary" onclick="return confirm('<?php echo esc_js( __( 'Queue this newsletter for all selected recipients now?', 'oikode-newsletter' ) ); ?>');"><?php esc_html_e( 'Send now', 'oikode-newsletter' ); ?></button>
+	</p>
+</div>
+</form>
 
 <div class="ok-card">
 	<h3><?php esc_html_e( 'Test mail', 'oikode-newsletter' ); ?></h3>

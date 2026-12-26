@@ -44,6 +44,7 @@ final class Menu {
 		add_action( 'admin_post_oknl_export_campaign_log', [ self::class, 'export_campaign_log' ] );
 		add_action( 'admin_post_oknl_save_subscriber', [ self::class, 'save_subscriber' ] );
 		add_action( 'admin_post_oknl_save_template', [ self::class, 'save_template' ] );
+		add_action( 'wp_ajax_oknl_render_blocks', [ self::class, 'ajax_render_blocks' ] );
 		add_action( 'admin_post_oknl_delete_template', [ self::class, 'delete_template' ] );
 	}
 
@@ -69,6 +70,86 @@ final class Menu {
 		}
 		$css = OKNL_DIR . 'assets/css/oknl-admin.css';
 		wp_enqueue_style( 'oknl-admin', OKNL_URL . 'assets/css/oknl-admin.css', [], (string) filemtime( $css ) );
+
+		$edit_mode = ! empty( $_GET['new'] ) || ! empty( $_GET['edit'] );
+		if ( $edit_mode && in_array( $page, [ self::SLUG_TEMPLATES, self::SLUG_SEND ], true ) ) {
+			$js = OKNL_DIR . 'assets/js/oknl-template-editor.js';
+			wp_enqueue_script( 'oknl-template-editor', OKNL_URL . 'assets/js/oknl-template-editor.js', [], (string) filemtime( $js ), true );
+			wp_localize_script( 'oknl-template-editor', 'oknlEditor', [
+				'ajaxurl'       => admin_url( 'admin-ajax.php' ),
+				'nonce'         => wp_create_nonce( 'oknl_render_blocks' ),
+				'blockTypes'    => self::block_types(),
+				'i18n'          => [
+					'blocks'        => __( 'Blocks', 'oikode-newsletter' ),
+					'preview'       => __( 'Preview', 'oikode-newsletter' ),
+					'dropHere'      => __( 'Click a block type or drag it here.', 'oikode-newsletter' ),
+					'delete'        => __( 'Delete', 'oikode-newsletter' ),
+					'blockSettings' => __( 'Block settings', 'oikode-newsletter' ),
+					'design'        => __( 'Design', 'oikode-newsletter' ),
+				],
+				'settingsI18n'  => [
+					'text'        => __( 'Text', 'oikode-newsletter' ),
+					'level'       => __( 'Heading level', 'oikode-newsletter' ),
+					'align'       => __( 'Alignment', 'oikode-newsletter' ),
+					'color'       => __( 'Color', 'oikode-newsletter' ),
+					'font_size'   => __( 'Font size (px)', 'oikode-newsletter' ),
+					'url'         => __( 'URL', 'oikode-newsletter' ),
+					'alt'         => __( 'Alt text', 'oikode-newsletter' ),
+					'width'       => __( 'Width (%)', 'oikode-newsletter' ),
+					'bg_color'    => __( 'Background', 'oikode-newsletter' ),
+					'text_color'  => __( 'Text color', 'oikode-newsletter' ),
+					'link_color'  => __( 'Link color', 'oikode-newsletter' ),
+					'content_bg'  => __( 'Content background', 'oikode-newsletter' ),
+					'radius'      => __( 'Corner radius (px)', 'oikode-newsletter' ),
+					'pad_v'       => __( 'Vertical padding (px)', 'oikode-newsletter' ),
+					'pad_h'       => __( 'Horizontal padding (px)', 'oikode-newsletter' ),
+					'padding'     => __( 'Padding (px)', 'oikode-newsletter' ),
+					'height'      => __( 'Height (px)', 'oikode-newsletter' ),
+					'col1'        => __( 'Left column', 'oikode-newsletter' ),
+					'col2'        => __( 'Right column', 'oikode-newsletter' ),
+					'ratio'       => __( 'Column ratio', 'oikode-newsletter' ),
+					'links'       => __( 'Links (icon|label|url per line)', 'oikode-newsletter' ),
+					'placeholder' => __( 'Placeholder', 'oikode-newsletter' ),
+					'font_family' => __( 'Font family', 'oikode-newsletter' ),
+				],
+			] );
+		}
+	}
+
+	/** Blocktypen für den visuellen Editor (Settings-Keys für den Inspector). */
+	private static function block_types(): array {
+		return [
+			[ 'type' => 'heading',      'label' => __( 'Heading', 'oikode-newsletter' ),      'icon' => 'dashicons-heading',      'settings' => [ 'text', 'level', 'align', 'color', 'font_size' ] ],
+			[ 'type' => 'text',         'label' => __( 'Text', 'oikode-newsletter' ),         'icon' => 'dashicons-text',         'settings' => [ 'text', 'align', 'color', 'font_size' ] ],
+			[ 'type' => 'image',        'label' => __( 'Image', 'oikode-newsletter' ),        'icon' => 'dashicons-format-image', 'settings' => [ 'url', 'alt', 'width', 'align' ] ],
+			[ 'type' => 'button',       'label' => __( 'Button', 'oikode-newsletter' ),       'icon' => 'dashicons-button',       'settings' => [ 'text', 'url', 'align', 'bg_color', 'text_color', 'font_size', 'radius', 'pad_v', 'pad_h' ] ],
+			[ 'type' => 'columns2',     'label' => __( 'Two columns', 'oikode-newsletter' ),  'icon' => 'dashicons-columns',      'settings' => [ 'ratio', 'col1', 'col2' ] ],
+			[ 'type' => 'divider',      'label' => __( 'Divider', 'oikode-newsletter' ),      'icon' => 'dashicons-minus',        'settings' => [ 'color' ] ],
+			[ 'type' => 'spacer',       'label' => __( 'Spacer', 'oikode-newsletter' ),       'icon' => 'dashicons-sort',         'settings' => [ 'height' ] ],
+			[ 'type' => 'social',       'label' => __( 'Social links', 'oikode-newsletter' ), 'icon' => 'dashicons-share',        'settings' => [ 'align', 'links' ] ],
+			[ 'type' => 'footer',       'label' => __( 'Footer', 'oikode-newsletter' ),       'icon' => 'dashicons-editor-ol',    'settings' => [ 'text', 'align', 'color', 'font_size' ] ],
+			[ 'type' => 'content_area', 'label' => __( 'Content block', 'oikode-newsletter' ),'icon' => 'dashicons-edit',         'settings' => [ 'text' ] ],
+			[ 'type' => 'dynamic',      'label' => __( 'Placeholder', 'oikode-newsletter' ),  'icon' => 'dashicons-editor-code',  'settings' => [ 'placeholder' ] ],
+		];
+	}
+
+	/** AJAX: Blöcke + Dokument-Preview serverseitig rendern. */
+	public static function ajax_render_blocks(): void {
+		if ( ! current_user_can( 'manage_options' ) || ! check_ajax_referer( 'oknl_render_blocks', 'nonce', false ) ) {
+			wp_send_json_error( [ 'message' => 'forbidden' ], 403 );
+		}
+		$payload = json_decode( (string) wp_unslash( $_POST['payload'] ?? '' ), true );
+		if ( ! is_array( $payload ) || ! isset( $payload['blocks'] ) || ! is_array( $payload['blocks'] ) ) {
+			wp_send_json_error( [ 'message' => 'invalid' ], 400 );
+		}
+		$blocks = [];
+		foreach ( $payload['blocks'] as $i => $b ) {
+			$blocks[ $i ] = is_array( $b ) ? \Oikode\Newsletter\Mail\Mailer::render_block_html( $b ) : '';
+		}
+		wp_send_json_success( [
+			'blocks' => $blocks,
+			'doc'    => \Oikode\Newsletter\Mail\Mailer::blocks_to_html( wp_json_encode( $payload ) ),
+		] );
 	}
 
 	public static function render(): void {
@@ -180,11 +261,16 @@ final class Menu {
 		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'oknl_save_template' ) ) {
 			wp_die( 'Forbidden' );
 		}
+		$body_json = trim( (string) wp_unslash( $_POST['body_json'] ?? '' ) );
+		$body_html = '' !== $body_json
+			? \Oikode\Newsletter\Mail\Mailer::blocks_to_html( $body_json )
+			: wp_kses_post( wp_unslash( $_POST['body_html'] ?? '' ) );
 		\Oikode\Newsletter\Storage\TemplateRepository::save( [
 			'id'             => absint( $_POST['id'] ?? 0 ) ?: null,
 			'name'           => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ),
 			'subject'        => sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ),
-			'body_html'      => wp_kses_post( wp_unslash( $_POST['body_html'] ?? '' ) ),
+			'body_html'      => $body_html,
+			'body_json'      => '' !== $body_json ? $body_json : null,
 			'trigger_type'   => in_array( $_POST['trigger_type'] ?? 'manual', [ 'manual', 'on_submit' ], true ) ? $_POST['trigger_type'] : 'manual',
 			'recipient'      => in_array( $_POST['recipient'] ?? 'subscriber', [ 'subscriber', 'group', 'admin', 'custom' ], true ) ? $_POST['recipient'] : 'subscriber',
 			'recipient_meta' => sanitize_email( wp_unslash( $_POST['recipient_meta'] ?? '' ) ) ?: null,
@@ -227,7 +313,9 @@ final class Menu {
 			'subject'       => sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ),
 			'sender_name'   => sanitize_text_field( wp_unslash( $_POST['sender_name'] ?? '' ) ),
 			'sender_email'  => sanitize_email( wp_unslash( $_POST['sender_email'] ?? '' ) ),
-			'content_html'  => wp_kses_post( wp_unslash( $_POST['content_html'] ?? '' ) ),
+			'content_html'  => '' === trim( (string) wp_unslash( $_POST['content_json'] ?? '' ) )
+				? wp_kses_post( wp_unslash( $_POST['content_html'] ?? '' ) ) : '',
+			'content_json'  => trim( (string) wp_unslash( $_POST['content_json'] ?? '' ) ) ?: null,
 			'scheduled_at'  => $sched,
 			'status'        => $status,
 			'created_at'    => current_time( 'mysql' ),
