@@ -376,12 +376,17 @@
 		// Schwebende Toolbar am selektierten Block (avn-Stil).
 		function buildTools( b ) {
 			var bar = el( 'div', 'oknl-ed-tools' );
-			[
+			var defs = [
 				[ 'dashicons-arrow-up-alt2',   T.moveUp || 'Up',          function () { moveBlock( b.uid, -1 ); } ],
 				[ 'dashicons-arrow-down-alt2', T.moveDown || 'Down',      function () { moveBlock( b.uid, 1 ); } ],
 				[ 'dashicons-admin-page',      T.duplicate || 'Duplicate', function () { duplicateBlock( b.uid ); } ],
 				[ 'dashicons-trash',           T.delete || 'Delete',      function () { removeBlock( b.uid ); } ]
-			].forEach( function ( def ) {
+			];
+			// Bei Inline-Editor-Blöcken: Settings über Zahnrad statt Klick-Modal.
+			if ( EDITABLE.indexOf( b.type ) >= 0 ) {
+				defs.push( [ 'dashicons-admin-generic', T.blockSettings || 'Settings', function () { showInspector(); } ] );
+			}
+			defs.forEach( function ( def ) {
 				var btn = el( 'button', 'oknl-ed-tool', '<span class="dashicons ' + def[ 0 ] + '"></span>' );
 				btn.type = 'button';
 				btn.title = def[ 1 ];
@@ -467,7 +472,7 @@
 				sync();
 				refresh();
 			} );
-			ed.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); select( b.uid ); } );
+			ed.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); select( b.uid, false ); } );
 			ed.addEventListener( 'keydown', function ( ev ) { ev.stopPropagation(); } );
 			ed.addEventListener( 'dragstart', function ( ev ) { ev.stopPropagation(); ev.preventDefault(); } );
 			wrap.appendChild( bar );
@@ -504,7 +509,7 @@
 					refresh();
 				} );
 				lbl.addEventListener( 'keydown', function ( ev ) { ev.stopPropagation(); } );
-				lbl.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); select( b.uid ); } );
+				lbl.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); select( b.uid, false ); } );
 				head.appendChild( lbl );
 			} else {
 				head.appendChild( el( 'span', 'oknl-ed-flabel', esc( t.label ) ) );
@@ -563,8 +568,7 @@
 
 		// Selektieren ohne Voll-Render (Fokus im Inline-Input behalten):
 		// Karten-Markierung + Toolbar + Settings-Modal gezielt aktualisieren.
-		function select( uid ) {
-			if ( state.selected === uid ) { return; }
+		function select( uid, openModal ) {
 			state.selected = uid;
 			mount.querySelectorAll( '.oknl-ed-tools' ).forEach( function ( t ) { t.remove(); } );
 			mount.querySelectorAll( '.oknl-ed-field' ).forEach( function ( n ) {
@@ -575,7 +579,12 @@
 					if ( e ) { n.appendChild( buildTools( e.block ) ); }
 				}
 			} );
-			showInspector();
+			var b = selectedBlock();
+			if ( openModal !== false && b && EDITABLE.indexOf( b.type ) < 0 ) {
+				showInspector();
+			} else {
+				closeInspector();
+			}
 		}
 
 		/* ---- Settings-Modal (Block-Settings als Popup statt Sidebar) ---- */
