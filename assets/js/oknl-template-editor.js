@@ -1,8 +1,11 @@
 /**
  * oikode-newsletter — visueller Vorlagen-/Content-Editor.
- * Palette | Canvas (Blockliste + Live-Dokument-Vorschau) | Inspector.
+ * Layout im av-newsletter-Stil: Canvas links, Sidebar rechts
+ * (Inspector oben + Accordion-Palette + Stile).
+ * Features: Container/Spalten (columns2 mit Drop-Zonen), Blockbreiten,
+ * Inline-Editing, Live-Previews per AJAX, Drop-Ghost, Inspector-Formular.
  * Mount: <div data-oknl-editor data-json-field="ID-des-hidden-inputs">
- * Speichert {blocks:[], styles:{}} als JSON in das Hidden-Field (body_json/content_json).
+ * Speichert {blocks:[], styles:{}} als JSON in das Hidden-Field.
  */
 ( function () {
 	'use strict';
@@ -37,7 +40,7 @@
 		button:       { text: 'Button', url: 'https://', align: 'center', bg_color: '#3b82f6', text_color: '#ffffff', font_size: 14, radius: 6, pad_v: 12, pad_h: 24 },
 		divider:      { color: '#e5e7eb' },
 		spacer:       { height: 24 },
-		columns2:     { ratio: '50-50', col1: '', col2: '' },
+		columns2:     { ratio: '50-50', cols: [ [], [] ] },
 		social:       { align: 'center', links: [] },
 		footer:       { text: '', align: 'center', color: '#6b7280', font_size: 11 },
 		content_area: { text: '' },
@@ -57,10 +60,46 @@
 		ratio:       [ '50-50', '33-67', '67-33' ],
 		font_family: [ 'system', 'arial', 'verdana', 'georgia', 'courier' ]
 	};
+	var WIDTH_OPTIONS = [ 100, 75, 50, 33, 25 ];
+	// Feld im Blockkopf, das inline editiert wird.
+	var INLINE_KEYS = {
+		heading: 'text', text: 'text', button: 'text', footer: 'text',
+		content_area: 'text', dynamic: 'placeholder'
+	};
+	var GROUPS = [ 'content', 'columns', 'layout' ];
 
 	function init( mount ) {
 		var jsonInput = document.getElementById( mount.dataset.jsonField );
-		var state = { blocks: [], styles: {}, selected: null };
+		var state = { blocks: [], styles: {}, selected: null }; // selected = uid
+		var uidSeq = 0;
+		var ui = { viewport: 'desktop' };
+		var dragCtx = null; // {kind:'new',type} | {kind:'move',uid}
+
+		function typeDef( t ) {
+			for ( var i = 0; i < TYPES.length; i++ ) { if ( TYPES[ i ].type === t ) { return TYPES[ i ]; } }
+			return { type: t, label: t, icon: 'dashicons-block-default', settings: [] };
+		}
+		function newUid() { return 'b' + ( ++uidSeq ) + '_' + Math.random().toString( 36 ).slice( 2, 7 ); }
+
+		// Rekursiv uids vergeben + alte col1/col2-Spalten in Kind-Blöcke migrieren.
+		function normalize( list ) {
+			list.forEach( function ( b ) {
+				if ( ! b.uid ) { b.uid = newUid(); }
+				if ( 'columns2' === b.type && ! Array.isArray( b.cols ) ) {
+					b.cols = [ [], [] ];
+					[ 'col1', 'col2' ].forEach( function ( k, i ) {
+						if ( b[ k ] && String( b[ k ] ).trim() ) {
+							b.cols[ i ].push( { type: 'text', uid: newUid(), text: b[ k ], align: 'left', color: '#374151', font_size: 16 } );
+						}
+						delete b[ k ];
+					} );
+				}
+				if ( Array.isArray( b.cols ) ) {
+					b.cols.forEach( function ( col ) { normalize( col ); } );
+				}
+			} );
+		}
+
 		try {
 			var parsed = JSON.parse( jsonInput.value || '{}' );
 			if ( Array.isArray( parsed ) ) {
@@ -71,25 +110,38 @@
 			}
 		} catch ( e ) { /* leer */ }
 		state.styles = Object.assign( {}, STYLE_DEFAULTS, state.styles || {} );
+		normalize( state.blocks );
 
-		var dragIdx = null;
-
-		function typeDef( t ) {
-			for ( var i = 0; i < TYPES.length; i++ ) { if ( TYPES[ i ].type === t ) { return TYPES[ i ]; } }
-			return { type: t, label: t, icon: 'dashicons-block-default', settings: [] };
-		}
 		function sync() {
-			jsonInput.value = JSON.stringify( state.styles && Object.keys( state.styles ).length
-				? { blocks: state.blocks, styles: state.styles }
-				: state.blocks );
-		}
-		function blockLabel( b ) {
-			var t = typeDef( b.type );
-			var txt = ( b.text || b.placeholder || b.url || '' ).toString().replace( /<[^>]+>/g, '' ).trim();
-			return t.label + ( txt ? ' — ' + txt.slice( 0, 40 ) : '' );
+			jsonInput.value = JSON.stringify( { blocks: state.blocks, styles: state.styles } );
 		}
 
-		/* ---- Live-Preview (AJAX → PHP-Renderer) ---- */
+		/* ---- Block-Suche/Move über uid (rekursiv) ---- */
+		function findEntry( uid, list ) {
+			list = list || state.blocks;
+			for ( var i = 0; i < list.length; i++ ) {
+				var b = list[ i ];
+				if ( b.uid === uid ) { return { list: list, index: i, block: b }; }
+				if ( Array.isArray( b.cols ) ) {
+					for ( var c = 0; c < b.cols.length; c++ ) {
+						var r = findEntry( uid, b.cols[ c ] );
+						if ( r ) { return r; }
+					}
+				}
+			}
+			return null;
+		}
+		function selectedBlock() {
+			var e = state.selected && findEntry( state.selected );
+			return e ? e.block : null;
+		}
+		function allowedIn( type, list ) {
+			// Top-Level-Liste ist state.blocks; Spalten-Zonen sind verschachtelte Arrays.
+			if ( list === state.blocks ) { return true; }
+			return ! typeDef( type ).topOnly;
+		}
+
+		/* ---- Live-Preview (AJAX → PHP-Renderer, uid-keyed) ---- */
 		var refresh = debounce( function () {
 			var fd = new FormData();
 			fd.append( 'action', 'oknl_render_blocks' );
@@ -99,47 +151,178 @@
 				.then( function ( r ) { return r.json(); } )
 				.then( function ( res ) {
 					if ( ! res.success ) { return; }
+					var map = res.data.blocks || {};
 					mount.querySelectorAll( '.oknl-ed-live' ).forEach( function ( box ) {
-						var html = ( res.data.blocks || {} )[ box.dataset.idx ] || '';
+						var html = map[ box.dataset.uid ] || '';
 						if ( box.dataset.html === html ) { return; }
 						box.dataset.html = html;
 						box.innerHTML = html;
+						box.querySelectorAll( 'a, input, select, textarea, button' ).forEach( function ( i ) {
+							i.setAttribute( 'tabindex', '-1' );
+							i.addEventListener( 'click', function ( ev ) { ev.preventDefault(); } );
+						} );
 					} );
 				} );
 		}, 300 );
 
 		function changed() { sync(); refresh(); }
 
-		/* ---- Palette ---- */
-		function renderPalette() {
-			var box = el( 'div', 'oknl-ed-palette' );
-			var head = el( 'div', 'oknl-ed-pgroup is-open', esc( T.blocks || 'Blocks' ) );
-			box.appendChild( head );
-			TYPES.forEach( function ( t ) {
-				var item = el( 'div', 'oknl-ed-pitem' );
-				item.draggable = true;
-				item.innerHTML = '<span class="dashicons ' + esc( t.icon ) + '"></span><span>' + esc( t.label ) + '</span>';
-				item.addEventListener( 'click', function () { addBlock( t.type, state.blocks.length ); } );
-				item.addEventListener( 'dragstart', function ( ev ) {
-					dragIdx = 'new:' + t.type;
-					ev.dataTransfer.setData( 'text/plain', 'oknl:' + t.type );
-					ev.dataTransfer.effectAllowed = 'copy';
-				} );
-				box.appendChild( item );
-			} );
-			return box;
+		/* ---- State-Operationen ---- */
+		function addBlock( type, list, idx ) {
+			var b = Object.assign( { type: type, uid: newUid() }, JSON.parse( JSON.stringify( DEFAULTS[ type ] || {} ) ) );
+			list.splice( idx, 0, b );
+			state.selected = b.uid;
+			render();
+			changed();
 		}
-
-		function addBlock( type, idx ) {
-			var b = Object.assign( { type: type }, DEFAULTS[ type ] || {} );
-			state.blocks.splice( idx, 0, b );
-			state.selected = idx;
+		function removeBlock( uid ) {
+			var e = findEntry( uid );
+			if ( ! e ) { return; }
+			e.list.splice( e.index, 1 );
+			if ( state.selected === uid ) { state.selected = null; }
+			render();
+			changed();
+		}
+		function moveBlock( uid, dir ) {
+			var e = findEntry( uid );
+			if ( ! e ) { return; }
+			var j = e.index + dir;
+			if ( j < 0 || j >= e.list.length ) { return; }
+			var b = e.list.splice( e.index, 1 )[ 0 ];
+			e.list.splice( j, 0, b );
+			render();
+			changed();
+		}
+		function duplicateBlock( uid ) {
+			var e = findEntry( uid );
+			if ( ! e ) { return; }
+			var copy = JSON.parse( JSON.stringify( e.block ) );
+			( function reassign( b ) {
+				b.uid = newUid();
+				if ( Array.isArray( b.cols ) ) { b.cols.forEach( function ( c ) { c.forEach( reassign ); } ); }
+			} )( copy );
+			e.list.splice( e.index + 1, 0, copy );
+			state.selected = copy.uid;
 			render();
 			changed();
 		}
 
-		/* ---- Canvas ---- */
-		/* Gesamt-Vorschau als eigene Seite (neuer Tab, aktueller Editor-Stand). */
+		/* ---- Drop-Ghost (Einfügeposition live anzeigen) ---- */
+		function placeGhost( list, clientY ) {
+			var ghost = list.querySelector( ':scope > .oknl-ed-ghost' );
+			if ( ! ghost ) {
+				ghost = el( 'div', 'oknl-ed-ghost' );
+				ghost.textContent = ( dragCtx && ( dragCtx.label || typeDef( dragCtx.type ).label ) ) || '';
+			}
+			var before = null;
+			Array.prototype.forEach.call( list.children, function ( card ) {
+				if ( ! card.classList.contains( 'oknl-ed-field' ) || card.classList.contains( 'is-dragging' ) ) { return; }
+				if ( null === before && clientY < card.getBoundingClientRect().top + card.offsetHeight / 2 ) { before = card; }
+			} );
+			list.insertBefore( ghost, before );
+		}
+		function ghostIndex( list ) {
+			var idx = 0;
+			for ( var i = 0; i < list.children.length; i++ ) {
+				var c = list.children[ i ];
+				if ( c.classList.contains( 'oknl-ed-ghost' ) ) { break; }
+				if ( c.classList.contains( 'oknl-ed-field' ) && ! c.classList.contains( 'is-dragging' ) ) { idx++; }
+			}
+			return idx;
+		}
+		function clearGhosts() {
+			mount.querySelectorAll( '.oknl-ed-ghost' ).forEach( function ( g ) { g.remove(); } );
+		}
+		function wireDropZone( node, list ) {
+			node.addEventListener( 'dragover', function ( ev ) {
+				if ( ! dragCtx ) { return; }
+				var type = 'new' === dragCtx.kind ? dragCtx.type : ( findEntry( dragCtx.uid ) || {} ).block && findEntry( dragCtx.uid ).block.type;
+				if ( type && ! allowedIn( type, list ) ) { return; }
+				ev.preventDefault();
+				ev.stopPropagation();
+				placeGhost( node, ev.clientY );
+			} );
+			node.addEventListener( 'dragleave', function ( ev ) {
+				if ( ev.relatedTarget && node.contains( ev.relatedTarget ) ) { return; }
+				var g = node.querySelector( ':scope > .oknl-ed-ghost' );
+				if ( g ) { g.remove(); }
+			} );
+			node.addEventListener( 'drop', function ( ev ) {
+				if ( ! dragCtx ) { return; }
+				var type = 'new' === dragCtx.kind ? dragCtx.type : ( findEntry( dragCtx.uid ) || {} ).block && findEntry( dragCtx.uid ).block.type;
+				if ( type && ! allowedIn( type, list ) ) { return; }
+				ev.preventDefault();
+				ev.stopPropagation();
+				var idx = ghostIndex( node );
+				clearGhosts();
+				if ( 'new' === dragCtx.kind ) {
+					addBlock( dragCtx.type, list, idx );
+				} else {
+					var e = findEntry( dragCtx.uid );
+					if ( e ) {
+						var b = e.list.splice( e.index, 1 )[ 0 ];
+						if ( e.list === list && e.index < idx ) { idx--; }
+						list.splice( idx, 0, b );
+						state.selected = b.uid;
+						render();
+						changed();
+					}
+				}
+				dragCtx = null;
+			} );
+		}
+
+		/* ---- Palette (rechte Sidebar, Accordion + Kacheln) ---- */
+		function renderPalette() {
+			var box = el( 'div', 'oknl-ed-side-palette' );
+			GROUPS.forEach( function ( g, gi ) {
+				var items = TYPES.filter( function ( t ) { return ( t.group || 'content' ) === g; } );
+				if ( ! items.length ) { return; }
+				var det = el( 'details', 'oknl-ed-sec' );
+				if ( 0 === gi ) { det.open = true; }
+				var sum = el( 'summary', '', esc( T[ 'group_' + g ] || g ) );
+				det.appendChild( sum );
+				// Accordion: nur eine Sektion offen.
+				sum.addEventListener( 'click', function () {
+					setTimeout( function () {
+						if ( det.open ) {
+							box.querySelectorAll( 'details.oknl-ed-sec' ).forEach( function ( d ) {
+								if ( d !== det ) { d.open = false; }
+							} );
+						}
+					} );
+				} );
+				var grid = el( 'div', 'oknl-ed-tiles' );
+				items.forEach( function ( t ) {
+					var item = el( 'div', 'oknl-ed-tile',
+						'<span class="dashicons ' + esc( t.icon ) + '"></span><span class="oknl-ed-tile-label">' + esc( t.label ) + '</span>' );
+					item.draggable = true;
+					item.title = t.label;
+					item.addEventListener( 'click', function () { addBlock( t.type, state.blocks, state.blocks.length ); } );
+					item.addEventListener( 'dragstart', function ( ev ) {
+						dragCtx = { kind: 'new', type: t.type };
+						ev.dataTransfer.setData( 'text/plain', 'oknl:' + t.type );
+						ev.dataTransfer.effectAllowed = 'copy';
+					} );
+					item.addEventListener( 'dragend', function () { dragCtx = null; clearGhosts(); } );
+					grid.appendChild( item );
+				} );
+				det.appendChild( grid );
+				box.appendChild( det );
+			} );
+
+			// Stile-Sektion (globale Dokument-Styles)
+			var sdet = el( 'details', 'oknl-ed-sec' );
+			sdet.appendChild( el( 'summary', '', esc( T.styles || 'Styles' ) ) );
+			var sbody = el( 'div', 'oknl-ed-sec-body' );
+			[ 'bg_color', 'content_bg', 'text_color', 'link_color', 'font_family', 'width', 'radius', 'padding' ]
+				.forEach( function ( key ) { sbody.appendChild( renderProp( state.styles, key ) ); } );
+			sdet.appendChild( sbody );
+			box.appendChild( sdet );
+			return box;
+		}
+
+		/* ---- Canvas (links) ---- */
 		function openPreview() {
 			var w = window.open( 'about:blank', '_blank' );
 			var fd = new FormData();
@@ -157,80 +340,148 @@
 		}
 
 		function renderCanvas() {
-			var box = el( 'div', 'oknl-ed-canvas' );
+			var box = el( 'div', 'oknl-ed-canvas' + ( 'mobile' === ui.viewport ? ' is-mobile' : '' ) );
 
 			var phead = el( 'div', 'oknl-ed-chead' );
 			phead.appendChild( el( 'span', 'oknl-ed-ctitle', esc( T.content || 'Content' ) ) );
+			var tools = el( 'span', 'oknl-ed-chead-tools' );
+			[ 'desktop', 'mobile' ].forEach( function ( v ) {
+				var vb = el( 'button', 'oknl-ed-mini' + ( ui.viewport === v ? ' is-active' : '' ),
+					'<span class="dashicons dashicons-' + ( 'desktop' === v ? 'desktop' : 'smartphone' ) + '"></span>' );
+				vb.type = 'button';
+				vb.title = T[ v ] || v;
+				vb.addEventListener( 'click', function () { ui.viewport = v; render(); } );
+				tools.appendChild( vb );
+			} );
 			var pv = el( 'button', 'oknl-ed-mini', esc( T.preview || 'Preview' ) );
 			pv.type = 'button';
 			pv.addEventListener( 'click', openPreview );
-			phead.appendChild( pv );
+			tools.appendChild( pv );
+			phead.appendChild( tools );
 			box.appendChild( phead );
 
 			var list = el( 'div', 'oknl-ed-flist' );
 			if ( ! state.blocks.length ) {
 				list.appendChild( el( 'p', 'oknl-ed-empty', esc( T.dropHere || 'Click a block type or drag it here.' ) ) );
 			}
-			state.blocks.forEach( function ( b, i ) {
-				list.appendChild( renderBlockCard( b, i ) );
+			state.blocks.forEach( function ( b ) {
+				list.appendChild( renderBlockCard( b, state.blocks ) );
 			} );
-			list.addEventListener( 'dragover', function ( ev ) { ev.preventDefault(); } );
-			list.addEventListener( 'drop', function ( ev ) {
-				ev.preventDefault();
-				if ( null === dragIdx ) { return; }
-				var y = ev.clientY, idx = state.blocks.length;
-				list.querySelectorAll( '.oknl-ed-field' ).forEach( function ( card, i ) {
-					var r = card.getBoundingClientRect();
-					if ( y < r.top + r.height / 2 && idx === state.blocks.length ) { idx = i; }
-				} );
-				if ( 'string' === typeof dragIdx && 0 === dragIdx.indexOf( 'new:' ) ) {
-					addBlock( dragIdx.slice( 4 ), idx );
-				} else if ( 'number' === typeof dragIdx ) {
-					var b = state.blocks.splice( dragIdx, 1 )[ 0 ];
-					if ( idx > dragIdx ) { idx--; }
-					state.blocks.splice( idx, 0, b );
-					state.selected = idx;
-					render();
-					changed();
-				}
-				dragIdx = null;
-			} );
+			wireDropZone( list, state.blocks );
 			box.appendChild( list );
 			return box;
 		}
 
-		function renderBlockCard( b, i ) {
-			var t = typeDef( b.type );
-			var item = el( 'div', 'oknl-ed-field' + ( state.selected === i ? ' is-selected' : '' ) );
-			item.draggable = true;
-			var head = el( 'div', 'oknl-ed-frow' );
-			var handle = el( 'span', 'oknl-ed-handle dashicons dashicons-menu' );
-			head.appendChild( handle );
-			head.appendChild( el( 'span', 'oknl-ed-flabel', esc( blockLabel( b ) ) ) );
-			var del = el( 'button', 'oknl-ed-mini', '✕' );
-			del.type = 'button';
-			del.title = T.delete || 'Delete';
-			del.addEventListener( 'click', function ( ev ) {
-				ev.stopPropagation();
-				state.blocks.splice( i, 1 );
-				if ( state.selected === i ) { state.selected = null; }
-				render();
-				changed();
+		// Schwebende Toolbar am selektierten Block (avn-Stil).
+		function buildTools( b ) {
+			var bar = el( 'div', 'oknl-ed-tools' );
+			[
+				[ 'dashicons-arrow-up-alt2',   T.moveUp || 'Up',          function () { moveBlock( b.uid, -1 ); } ],
+				[ 'dashicons-arrow-down-alt2', T.moveDown || 'Down',      function () { moveBlock( b.uid, 1 ); } ],
+				[ 'dashicons-admin-page',      T.duplicate || 'Duplicate', function () { duplicateBlock( b.uid ); } ],
+				[ 'dashicons-trash',           T.delete || 'Delete',      function () { removeBlock( b.uid ); } ]
+			].forEach( function ( def ) {
+				var btn = el( 'button', 'oknl-ed-tool', '<span class="dashicons ' + def[ 0 ] + '"></span>' );
+				btn.type = 'button';
+				btn.title = def[ 1 ];
+				btn.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); def[ 2 ](); } );
+				bar.appendChild( btn );
 			} );
-			head.appendChild( del );
+			return bar;
+		}
+
+		function renderBlockCard( b, list ) {
+			var t = typeDef( b.type );
+			var item = el( 'div', 'oknl-ed-field' + ( state.selected === b.uid ? ' is-selected' : '' ) );
+			item.draggable = true;
+			item.dataset.uid = b.uid;
+
+			var head = el( 'div', 'oknl-ed-frow' );
+			head.appendChild( el( 'span', 'oknl-ed-handle dashicons dashicons-move' ) );
+			head.appendChild( el( 'span', 'dashicons ' + esc( t.icon ) + ' oknl-ed-ficon' ) );
+
+			var ikey = INLINE_KEYS[ b.type ];
+			if ( ikey ) {
+				var lbl = el( 'input', 'oknl-ed-inline' );
+				lbl.type = 'text';
+				lbl.value = ( b[ ikey ] || '' ).toString().replace( /<[^>]+>/g, '' );
+				lbl.placeholder = t.label;
+				lbl.addEventListener( 'input', function () {
+					b[ ikey ] = lbl.value;
+					sync();
+					refresh();
+				} );
+				lbl.addEventListener( 'keydown', function ( ev ) { ev.stopPropagation(); } );
+				lbl.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); select( b.uid ); } );
+				head.appendChild( lbl );
+			} else {
+				head.appendChild( el( 'span', 'oknl-ed-flabel', esc( t.label ) ) );
+			}
 			item.appendChild( head );
 
-			var live = el( 'div', 'oknl-ed-live' );
-			live.dataset.idx = i;
-			item.appendChild( live );
+			if ( state.selected === b.uid ) {
+				item.appendChild( buildTools( b ) );
+			}
 
-			item.addEventListener( 'click', function () { state.selected = i; render(); } );
+			if ( 'columns2' === b.type ) {
+				// Container: zwei Drop-Zonen im Spaltenverhältnis.
+				var ratio = b.ratio || '50-50';
+				var w1 = '33-67' === ratio ? 33 : ( '67-33' === ratio ? 67 : 50 );
+				var zones = el( 'div', 'oknl-ed-zones' );
+				( b.cols || [ [], [] ] ).forEach( function ( col, ci ) {
+					var zone = el( 'div', 'oknl-ed-zone' );
+					zone.style.width = ( 0 === ci ? w1 : 100 - w1 ) + '%';
+					if ( ! col.length ) {
+						zone.appendChild( el( 'p', 'oknl-ed-zone-empty', esc( T.dropHere || 'Drop blocks here' ) ) );
+					}
+					col.forEach( function ( child ) {
+						zone.appendChild( renderBlockCard( child, col ) );
+					} );
+					wireDropZone( zone, col );
+					zones.appendChild( zone );
+				} );
+				item.appendChild( zones );
+			} else {
+				var live = el( 'div', 'oknl-ed-live' );
+				live.dataset.uid = b.uid;
+				item.appendChild( live );
+			}
+
+			item.addEventListener( 'click', function ( ev ) {
+				ev.stopPropagation();
+				select( b.uid );
+			} );
 			item.addEventListener( 'dragstart', function ( ev ) {
-				dragIdx = i;
+				ev.stopPropagation();
+				dragCtx = { kind: 'move', uid: b.uid, label: t.label };
 				ev.dataTransfer.setData( 'text/plain', 'oknl:move' );
 				ev.dataTransfer.effectAllowed = 'move';
+				item.classList.add( 'is-dragging' );
+			} );
+			item.addEventListener( 'dragend', function () {
+				item.classList.remove( 'is-dragging' );
+				dragCtx = null;
+				clearGhosts();
 			} );
 			return item;
+		}
+
+		// Selektieren ohne Voll-Render (Fokus im Inline-Input behalten):
+		// Karten-Markierung + Toolbar + Inspector gezielt aktualisieren.
+		function select( uid ) {
+			if ( state.selected === uid ) { return; }
+			state.selected = uid;
+			mount.querySelectorAll( '.oknl-ed-tools' ).forEach( function ( t ) { t.remove(); } );
+			mount.querySelectorAll( '.oknl-ed-field' ).forEach( function ( n ) {
+				var on = n.dataset.uid === uid;
+				n.classList.toggle( 'is-selected', on );
+				if ( on ) {
+					var e = findEntry( uid );
+					if ( e ) { n.appendChild( buildTools( e.block ) ); }
+				}
+			} );
+			var insp = mount.querySelector( '.oknl-ed-inspector' );
+			if ( insp ) { insp.replaceWith( renderInspector() ); }
 		}
 
 		/* ---- Inspector ---- */
@@ -300,30 +551,42 @@
 
 		function renderInspector() {
 			var box = el( 'div', 'oknl-ed-inspector' );
-			var b = null === state.selected ? null : state.blocks[ state.selected ];
-			box.appendChild( el( 'div', 'oknl-ed-insp-head', esc( b ? ( T.blockSettings || 'Block settings' ) : ( T.design || 'Design' ) ) ) );
+			var b = selectedBlock();
+			box.appendChild( el( 'div', 'oknl-ed-insp-head', esc( T.blockSettings || 'Block settings' ) ) );
 			var body = el( 'div', 'oknl-ed-insp-body' );
-			if ( b ) {
+			if ( ! b ) {
+				body.appendChild( el( 'p', 'oknl-ed-empty', esc( T.selectBlock || 'Select a block to edit its settings.' ) ) );
+			} else {
 				( typeDef( b.type ).settings || [] ).forEach( function ( key ) {
+					if ( 'columns2' === b.type && ( 'col1' === key || 'col2' === key ) ) { return; }
 					body.appendChild( renderProp( b, key ) );
 				} );
-			} else {
-				[ 'bg_color', 'content_bg', 'text_color', 'link_color', 'font_family', 'width', 'radius', 'padding' ]
-					.forEach( function ( key ) {
-						body.appendChild( renderProp( state.styles, key ) );
+				// Blockbreite für alle Leaf-Blöcke (Bild hat eigene Breite, Container sind volle Breite).
+				if ( 'columns2' !== b.type && 'image' !== b.type ) {
+					var sel = el( 'select' );
+					WIDTH_OPTIONS.forEach( function ( v ) {
+						var op = el( 'option', '', v + '%' );
+						op.value = String( v );
+						if ( String( b.block_width || 100 ) === String( v ) ) { op.selected = true; }
+						sel.appendChild( op );
 					} );
+					sel.addEventListener( 'change', function () { b.block_width = parseInt( sel.value, 10 ); changed(); } );
+					body.appendChild( propWrap( 'block_width', sel ) );
+				}
 			}
 			box.appendChild( body );
 			return box;
 		}
 
-		/* ---- Render ---- */
+		/* ---- Render: Canvas links | Sidebar rechts (Inspector + Palette) ---- */
 		function render() {
 			mount.innerHTML = '';
 			var body = el( 'div', 'oknl-ed-body' );
-			body.appendChild( renderPalette() );
 			body.appendChild( renderCanvas() );
-			body.appendChild( renderInspector() );
+			var side = el( 'aside', 'oknl-ed-sidebar' );
+			side.appendChild( renderInspector() );
+			side.appendChild( renderPalette() );
+			body.appendChild( side );
 			mount.appendChild( body );
 			refresh();
 		}

@@ -87,8 +87,18 @@ final class Menu {
 					'preview'       => __( 'Preview', 'oikode-newsletter' ),
 					'dropHere'      => __( 'Click a block type or drag it here.', 'oikode-newsletter' ),
 					'delete'        => __( 'Delete', 'oikode-newsletter' ),
+					'duplicate'     => __( 'Duplicate', 'oikode-newsletter' ),
+					'moveUp'        => __( 'Move up', 'oikode-newsletter' ),
+					'moveDown'      => __( 'Move down', 'oikode-newsletter' ),
 					'blockSettings' => __( 'Block settings', 'oikode-newsletter' ),
+					'selectBlock'   => __( 'Select a block to edit its settings.', 'oikode-newsletter' ),
 					'design'        => __( 'Design', 'oikode-newsletter' ),
+					'desktop'       => __( 'Desktop width', 'oikode-newsletter' ),
+					'mobile'        => __( 'Mobile width', 'oikode-newsletter' ),
+					'group_content' => __( 'Content', 'oikode-newsletter' ),
+					'group_columns' => __( 'Columns', 'oikode-newsletter' ),
+					'group_layout'  => __( 'Layout', 'oikode-newsletter' ),
+					'styles'        => __( 'Styles', 'oikode-newsletter' ),
 				],
 				'settingsI18n'  => [
 					'text'        => __( 'Text', 'oikode-newsletter' ),
@@ -114,6 +124,7 @@ final class Menu {
 					'links'       => __( 'Links (icon|label|url per line)', 'oikode-newsletter' ),
 					'placeholder' => __( 'Placeholder', 'oikode-newsletter' ),
 					'font_family' => __( 'Font family', 'oikode-newsletter' ),
+					'block_width' => __( 'Block width (%)', 'oikode-newsletter' ),
 				],
 			] );
 		}
@@ -122,17 +133,17 @@ final class Menu {
 	/** Blocktypen für den visuellen Editor (Settings-Keys für den Inspector). */
 	private static function block_types(): array {
 		return [
-			[ 'type' => 'heading',      'label' => __( 'Heading', 'oikode-newsletter' ),      'icon' => 'dashicons-heading',      'settings' => [ 'text', 'level', 'align', 'color', 'font_size' ] ],
-			[ 'type' => 'text',         'label' => __( 'Text', 'oikode-newsletter' ),         'icon' => 'dashicons-text',         'settings' => [ 'text', 'align', 'color', 'font_size' ] ],
-			[ 'type' => 'image',        'label' => __( 'Image', 'oikode-newsletter' ),        'icon' => 'dashicons-format-image', 'settings' => [ 'url', 'alt', 'width', 'align' ] ],
-			[ 'type' => 'button',       'label' => __( 'Button', 'oikode-newsletter' ),       'icon' => 'dashicons-button',       'settings' => [ 'text', 'url', 'align', 'bg_color', 'text_color', 'font_size', 'radius', 'pad_v', 'pad_h' ] ],
-			[ 'type' => 'columns2',     'label' => __( 'Two columns', 'oikode-newsletter' ),  'icon' => 'dashicons-columns',      'settings' => [ 'ratio', 'col1', 'col2' ] ],
-			[ 'type' => 'divider',      'label' => __( 'Divider', 'oikode-newsletter' ),      'icon' => 'dashicons-minus',        'settings' => [ 'color' ] ],
-			[ 'type' => 'spacer',       'label' => __( 'Spacer', 'oikode-newsletter' ),       'icon' => 'dashicons-sort',         'settings' => [ 'height' ] ],
-			[ 'type' => 'social',       'label' => __( 'Social links', 'oikode-newsletter' ), 'icon' => 'dashicons-share',        'settings' => [ 'align', 'links' ] ],
-			[ 'type' => 'footer',       'label' => __( 'Footer', 'oikode-newsletter' ),       'icon' => 'dashicons-editor-ol',    'settings' => [ 'text', 'align', 'color', 'font_size' ] ],
-			[ 'type' => 'content_area', 'label' => __( 'Content block', 'oikode-newsletter' ),'icon' => 'dashicons-edit',         'settings' => [ 'text' ] ],
-			[ 'type' => 'dynamic',      'label' => __( 'Placeholder', 'oikode-newsletter' ),  'icon' => 'dashicons-editor-code',  'settings' => [ 'placeholder' ] ],
+			[ 'type' => 'heading',      'label' => __( 'Heading', 'oikode-newsletter' ),      'icon' => 'dashicons-heading',      'group' => 'content', 'settings' => [ 'text', 'level', 'align', 'color', 'font_size' ] ],
+			[ 'type' => 'text',         'label' => __( 'Text', 'oikode-newsletter' ),         'icon' => 'dashicons-text',         'group' => 'content', 'settings' => [ 'text', 'align', 'color', 'font_size' ] ],
+			[ 'type' => 'image',        'label' => __( 'Image', 'oikode-newsletter' ),        'icon' => 'dashicons-format-image', 'group' => 'content', 'settings' => [ 'url', 'alt', 'width', 'align' ] ],
+			[ 'type' => 'button',       'label' => __( 'Button', 'oikode-newsletter' ),       'icon' => 'dashicons-button',       'group' => 'content', 'settings' => [ 'text', 'url', 'align', 'bg_color', 'text_color', 'font_size', 'radius', 'pad_v', 'pad_h' ] ],
+			[ 'type' => 'dynamic',      'label' => __( 'Placeholder', 'oikode-newsletter' ),  'icon' => 'dashicons-editor-code',  'group' => 'content', 'settings' => [ 'placeholder' ] ],
+			[ 'type' => 'content_area', 'label' => __( 'Content block', 'oikode-newsletter' ),'icon' => 'dashicons-edit',         'group' => 'content', 'settings' => [ 'text' ], 'topOnly' => true ],
+			[ 'type' => 'columns2',     'label' => __( 'Two columns', 'oikode-newsletter' ),  'icon' => 'dashicons-columns',      'group' => 'columns', 'settings' => [ 'ratio' ], 'topOnly' => true ],
+			[ 'type' => 'divider',      'label' => __( 'Divider', 'oikode-newsletter' ),      'icon' => 'dashicons-minus',        'group' => 'layout',  'settings' => [ 'color' ] ],
+			[ 'type' => 'spacer',       'label' => __( 'Spacer', 'oikode-newsletter' ),       'icon' => 'dashicons-sort',         'group' => 'layout',  'settings' => [ 'height' ] ],
+			[ 'type' => 'social',       'label' => __( 'Social links', 'oikode-newsletter' ), 'icon' => 'dashicons-share',        'group' => 'layout',  'settings' => [ 'align', 'links' ] ],
+			[ 'type' => 'footer',       'label' => __( 'Footer', 'oikode-newsletter' ),       'icon' => 'dashicons-editor-ol',    'group' => 'layout',  'settings' => [ 'text', 'align', 'color', 'font_size' ] ],
 		];
 	}
 
@@ -146,9 +157,24 @@ final class Menu {
 			wp_send_json_error( [ 'message' => 'invalid' ], 400 );
 		}
 		$blocks = [];
-		foreach ( $payload['blocks'] as $i => $b ) {
-			$blocks[ $i ] = is_array( $b ) ? \Oikode\Newsletter\Mail\Mailer::render_block_html( $b ) : '';
-		}
+		$walk   = static function ( array $list ) use ( &$walk, &$blocks ): void {
+			foreach ( $list as $b ) {
+				if ( ! is_array( $b ) ) {
+					continue;
+				}
+				if ( isset( $b['uid'] ) ) {
+					$blocks[ (string) $b['uid'] ] = \Oikode\Newsletter\Mail\Mailer::render_block_html( $b );
+				}
+				if ( isset( $b['cols'] ) && is_array( $b['cols'] ) ) {
+					foreach ( $b['cols'] as $col ) {
+						if ( is_array( $col ) ) {
+							$walk( $col );
+						}
+					}
+				}
+			}
+		};
+		$walk( $payload['blocks'] );
 		wp_send_json_success( [
 			'blocks' => $blocks,
 			'doc'    => \Oikode\Newsletter\Mail\Mailer::blocks_to_html( wp_json_encode( $payload ) ),

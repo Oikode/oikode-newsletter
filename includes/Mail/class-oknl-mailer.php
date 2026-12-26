@@ -154,8 +154,19 @@ final class Mailer {
 
 	/**
 	 * Einen einzelnen Block als HTML rendern (serverseitig, spiegelt die JS-Logik).
+	 * block_width (%) begrenzt die Blockbreite über eine zentrierte Tabelle.
 	 */
 	public static function render_block_html( array $block ): string {
+		$html = self::render_block_inner( $block );
+		$bw   = isset( $block['block_width'] ) ? (int) $block['block_width'] : 100;
+		if ( $bw > 0 && $bw < 100 && '' !== $html ) {
+			$html = '<table role="presentation" width="' . $bw . '%" cellpadding="0" cellspacing="0" border="0" align="center" style="width:' . $bw . '%;"><tr><td>' . $html . '</td></tr></table>';
+		}
+		return $html;
+	}
+
+	/** Inneres HTML eines Blocks (ohne Breiten-Wrapper). */
+	private static function render_block_inner( array $block ): string {
 		switch ( $block['type'] ?? '' ) {
 			case 'content_area':
 				return ! empty( $block['text'] )
@@ -210,12 +221,30 @@ final class Mailer {
 				$ratio = $block['ratio'] ?? '50-50';
 				$w1    = '33-67' === $ratio ? '33%' : ( '67-33' === $ratio ? '67%' : '50%' );
 				$w2    = '33-67' === $ratio ? '67%' : ( '67-33' === $ratio ? '33%' : '50%' );
-				$col   = static function ( string $c ): string {
-					return preg_match( '/<\w+/', $c ) ? self::inline_text_styles( wp_kses_post( $c ) ) : nl2br( esc_html( $c ) );
-				};
+				// Verschachtelte Kind-Blöcke (Editor-Container); Fallback: Text-Felder col1/col2.
+				$cols = $block['cols'] ?? null;
+				if ( is_array( $cols ) ) {
+					$render_col = static function ( $children ): string {
+						$h = '';
+						foreach ( (array) $children as $child ) {
+							if ( is_array( $child ) ) {
+								$h .= self::render_block_html( $child );
+							}
+						}
+						return $h;
+					};
+					$c1 = $render_col( $cols[0] ?? [] );
+					$c2 = $render_col( $cols[1] ?? [] );
+				} else {
+					$col = static function ( string $c ): string {
+						return preg_match( '/<\w+/', $c ) ? self::inline_text_styles( wp_kses_post( $c ) ) : nl2br( esc_html( $c ) );
+					};
+					$c1  = $col( (string) ( $block['col1'] ?? '' ) );
+					$c2  = $col( (string) ( $block['col2'] ?? '' ) );
+				}
 				return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px;"><tr>'
-					. "<td width=\"{$w1}\" valign=\"top\" style=\"padding-right:6px;font-size:16px;line-height:1.7;\">" . $col( (string) ( $block['col1'] ?? '' ) ) . '</td>'
-					. "<td width=\"{$w2}\" valign=\"top\" style=\"padding-left:6px;font-size:16px;line-height:1.7;\">" . $col( (string) ( $block['col2'] ?? '' ) ) . '</td>'
+					. "<td width=\"{$w1}\" valign=\"top\" style=\"padding-right:6px;font-size:16px;line-height:1.7;\">{$c1}</td>"
+					. "<td width=\"{$w2}\" valign=\"top\" style=\"padding-left:6px;font-size:16px;line-height:1.7;\">{$c2}</td>"
 					. '</tr></table>';
 			case 'social':
 				$align  = in_array( $block['align'] ?? '', [ 'left', 'center', 'right' ], true ) ? $block['align'] : 'center';
