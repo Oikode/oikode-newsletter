@@ -82,6 +82,15 @@ final class Menu {
 				'ajaxurl'       => admin_url( 'admin-ajax.php' ),
 				'nonce'         => wp_create_nonce( 'oknl_render_blocks' ),
 				'blockTypes'    => self::block_types(),
+				'placeholders'  => [
+					[ 'value' => '{{first_name}}',       'label' => __( 'First name', 'oikode-newsletter' ) ],
+					[ 'value' => '{{last_name}}',        'label' => __( 'Last name', 'oikode-newsletter' ) ],
+					[ 'value' => '{{email}}',            'label' => __( 'Email', 'oikode-newsletter' ) ],
+					[ 'value' => '{{site_name}}',        'label' => __( 'Site name', 'oikode-newsletter' ) ],
+					[ 'value' => '{{site_url}}',         'label' => __( 'Site URL', 'oikode-newsletter' ) ],
+					[ 'value' => '{{unsubscribe_link}}', 'label' => __( 'Unsubscribe link', 'oikode-newsletter' ) ],
+					[ 'value' => '{{confirm_link}}',     'label' => __( 'Confirmation link', 'oikode-newsletter' ) ],
+				],
 				'i18n'          => [
 					'blocks'        => __( 'Blocks', 'oikode-newsletter' ),
 					'content'       => __( 'Content', 'oikode-newsletter' ),
@@ -105,6 +114,8 @@ final class Menu {
 					'removeImage'   => __( 'Remove', 'oikode-newsletter' ),
 					'noImage'       => __( 'No image selected', 'oikode-newsletter' ),
 					'close'         => __( 'Close', 'oikode-newsletter' ),
+					'insertPh'      => __( 'Placeholder…', 'oikode-newsletter' ),
+					'typeHere'      => __( 'Enter content…', 'oikode-newsletter' ),
 				],
 				'settingsI18n'  => [
 					'text'        => __( 'Text', 'oikode-newsletter' ),
@@ -140,16 +151,16 @@ final class Menu {
 	private static function block_types(): array {
 		return [
 			[ 'type' => 'heading',      'label' => __( 'Heading', 'oikode-newsletter' ),      'icon' => 'dashicons-heading',      'group' => 'content', 'settings' => [ 'text', 'level', 'align', 'color', 'font_size' ] ],
-			[ 'type' => 'text',         'label' => __( 'Text', 'oikode-newsletter' ),         'icon' => 'dashicons-text',         'group' => 'content', 'settings' => [ 'text', 'align', 'color', 'font_size' ] ],
+			[ 'type' => 'text',         'label' => __( 'Text', 'oikode-newsletter' ),         'icon' => 'dashicons-text',         'group' => 'content', 'settings' => [ 'align', 'color', 'font_size' ] ],
 			[ 'type' => 'image',        'label' => __( 'Image', 'oikode-newsletter' ),        'icon' => 'dashicons-format-image', 'group' => 'content', 'settings' => [ 'url', 'alt', 'width', 'align' ] ],
 			[ 'type' => 'button',       'label' => __( 'Button', 'oikode-newsletter' ),       'icon' => 'dashicons-button',       'group' => 'content', 'settings' => [ 'text', 'url', 'align', 'bg_color', 'text_color', 'font_size', 'radius', 'pad_v', 'pad_h' ] ],
 			[ 'type' => 'dynamic',      'label' => __( 'Placeholder', 'oikode-newsletter' ),  'icon' => 'dashicons-editor-code',  'group' => 'content', 'settings' => [ 'placeholder' ] ],
-			[ 'type' => 'content_area', 'label' => __( 'Content block', 'oikode-newsletter' ),'icon' => 'dashicons-edit',         'group' => 'content', 'settings' => [ 'text' ], 'topOnly' => true ],
+			[ 'type' => 'content_area', 'label' => __( 'Content block', 'oikode-newsletter' ),'icon' => 'dashicons-edit',         'group' => 'content', 'settings' => [], 'topOnly' => true ],
 			[ 'type' => 'columns2',     'label' => __( 'Two columns', 'oikode-newsletter' ),  'icon' => 'dashicons-columns',      'group' => 'columns', 'settings' => [ 'ratio' ], 'topOnly' => true ],
 			[ 'type' => 'divider',      'label' => __( 'Divider', 'oikode-newsletter' ),      'icon' => 'dashicons-minus',        'group' => 'layout',  'settings' => [ 'color' ] ],
 			[ 'type' => 'spacer',       'label' => __( 'Spacer', 'oikode-newsletter' ),       'icon' => 'dashicons-sort',         'group' => 'layout',  'settings' => [ 'height' ] ],
 			[ 'type' => 'social',       'label' => __( 'Social links', 'oikode-newsletter' ), 'icon' => 'dashicons-share',        'group' => 'layout',  'settings' => [ 'align', 'links' ] ],
-			[ 'type' => 'footer',       'label' => __( 'Footer', 'oikode-newsletter' ),       'icon' => 'dashicons-editor-ol',    'group' => 'layout',  'settings' => [ 'text', 'align', 'color', 'font_size' ] ],
+			[ 'type' => 'footer',       'label' => __( 'Footer', 'oikode-newsletter' ),       'icon' => 'dashicons-editor-ol',    'group' => 'layout',  'settings' => [ 'align', 'color', 'font_size' ] ],
 		];
 	}
 

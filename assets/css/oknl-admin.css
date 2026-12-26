@@ -1898,3 +1898,15 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 .oknl-ed-media-btns .ok-btn { font-size: 12px; padding: 5px 12px; }
 .oknl-ed-media-rm { color: var(--ok-admin-error); }
 .oknl-ed-modal-foot { padding: 10px 16px; border-top: 1px solid var(--ok-admin-border-light); display: flex; justify-content: flex-end; }
+
+/* === Inline-Rich-Editor im Canvas === */
+.oknl-ed-rte { margin: 4px 10px 10px; border: 1px solid var(--ok-admin-border-input); border-radius: var(--ok-admin-radius); background: #fff; }
+.oknl-ed-rte-bar { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; padding: 5px 8px; border-bottom: 1px solid var(--ok-admin-border-light); background: var(--ok-admin-bg-subtle); border-radius: var(--ok-admin-radius) var(--ok-admin-radius) 0 0; }
+.oknl-ed-rte-btn { border: 0; background: transparent; border-radius: 4px; cursor: pointer; padding: 4px 7px; color: var(--ok-admin-text); font-size: 12px; line-height: 1; }
+.oknl-ed-rte-btn:hover { background: var(--ok-admin-border-light); }
+.oknl-ed-rte-btn .dashicons { font-size: 15px; width: 15px; height: 15px; }
+.oknl-ed-rte-sep { width: 1px; height: 16px; background: var(--ok-admin-border-light); margin: 0 4px; }
+.oknl-ed-rte-ph { margin-left: auto; max-width: 140px; font-size: 11px; padding: 2px 4px; }
+.oknl-ed-rte-area { min-height: 90px; padding: 10px 12px; font-size: 14px; line-height: 1.6; outline: none; }
+.oknl-ed-rte-area:focus { box-shadow: inset 0 0 0 1px var(--ok-admin-accent); border-radius: 0 0 var(--ok-admin-radius) var(--ok-admin-radius); }
+.oknl-ed-rte-area:empty::before { content: attr(data-placeholder); color: var(--ok-admin-text-faint); }

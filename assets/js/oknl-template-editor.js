@@ -63,9 +63,10 @@
 	var WIDTH_OPTIONS = [ 100, 75, 50, 33, 25 ];
 	// Feld im Blockkopf, das inline editiert wird.
 	var INLINE_KEYS = {
-		heading: 'text', text: 'text', button: 'text', footer: 'text',
-		content_area: 'text', dynamic: 'placeholder'
+		heading: 'text', button: 'text', dynamic: 'placeholder'
 	};
+	// Blöcke mit echtem Inline-Editor im Canvas (statt Textarea im Modal).
+	var EDITABLE = [ 'text', 'content_area', 'footer' ];
 	var GROUPS = [ 'content', 'columns', 'layout' ];
 
 	function init( mount ) {
@@ -390,14 +391,105 @@
 			return bar;
 		}
 
+		// Inline-Rich-Editor (contenteditable + Toolbar + Platzhalter).
+		function renderRichEditor( b ) {
+			var wrap = el( 'div', 'oknl-ed-rte' );
+			var bar = el( 'div', 'oknl-ed-rte-bar' );
+			var ed = el( 'div', 'oknl-ed-rte-area' );
+			ed.contentEditable = 'true';
+			ed.dataset.placeholder = T.typeHere || 'Enter content…';
+			var raw = ( b.text || '' ).toString();
+			ed.innerHTML = raw.indexOf( '<' ) >= 0 ? raw : esc( raw ).replace( /\n/g, '<br>' );
+
+			function cmd( c, arg ) {
+				ed.focus();
+				document.execCommand( c, false, arg || null );
+				b.text = ed.innerHTML;
+				changed();
+			}
+			[
+				[ 'B',  'bold',   'Bold' ],
+				[ 'I',  'italic', 'Italic' ],
+				[ 'U',  'underline', 'Underline' ],
+				[ 'S',  'strikeThrough', 'Strike' ]
+			].forEach( function ( def ) {
+				var btn = el( 'button', 'oknl-ed-rte-btn', '<b>' + def[ 0 ] + '</b>' );
+				btn.type = 'button';
+				btn.title = def[ 2 ];
+				btn.style.fontStyle = 'I' === def[ 0 ] ? 'italic' : '';
+				btn.style.textDecoration = 'U' === def[ 0 ] ? 'underline' : ( 'S' === def[ 0 ] ? 'line-through' : '' );
+				btn.addEventListener( 'mousedown', function ( ev ) { ev.preventDefault(); } );
+				btn.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); cmd( def[ 1 ] ); } );
+				bar.appendChild( btn );
+			} );
+			bar.appendChild( el( 'span', 'oknl-ed-rte-sep' ) );
+			[
+				[ 'dashicons-admin-links', 'link', 'Link' ],
+				[ 'dashicons-editor-unlink', 'unlink', 'Remove link' ],
+				[ 'dashicons-editor-ul', 'insertUnorderedList', 'List' ],
+				[ 'dashicons-editor-ol', 'insertOrderedList', 'Numbered list' ],
+				[ 'dashicons-editor-removeformatting', 'removeFormat', 'Clear formatting' ]
+			].forEach( function ( def ) {
+				var btn = el( 'button', 'oknl-ed-rte-btn', '<span class="dashicons ' + def[ 0 ] + '"></span>' );
+				btn.type = 'button';
+				btn.title = def[ 2 ];
+				btn.addEventListener( 'mousedown', function ( ev ) { ev.preventDefault(); } );
+				btn.addEventListener( 'click', function ( ev ) {
+					ev.stopPropagation();
+					if ( 'link' === def[ 1 ] ) {
+						var url = prompt( 'URL:', 'https://' );
+						if ( url ) { cmd( 'createLink', url ); }
+					} else {
+						cmd( def[ 1 ] );
+					}
+				} );
+				bar.appendChild( btn );
+			} );
+
+			// Platzhalter-Dropdown
+			var ph = el( 'select', 'oknl-ed-rte-ph' );
+			ph.appendChild( el( 'option', '', esc( T.insertPh || 'Placeholder…' ) ) );
+			( data.placeholders || [] ).forEach( function ( p ) {
+				var op = el( 'option', '', esc( p.label ) );
+				op.value = p.value;
+				ph.appendChild( op );
+			} );
+			ph.addEventListener( 'mousedown', function ( ev ) { ev.stopPropagation(); } );
+			ph.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); } );
+			ph.addEventListener( 'change', function () {
+				if ( ph.value ) { cmd( 'insertText', ph.value ); }
+				ph.value = '';
+			} );
+			bar.appendChild( ph );
+
+			ed.addEventListener( 'input', function () {
+				b.text = ed.innerHTML;
+				sync();
+				refresh();
+			} );
+			ed.addEventListener( 'click', function ( ev ) { ev.stopPropagation(); select( b.uid ); } );
+			ed.addEventListener( 'keydown', function ( ev ) { ev.stopPropagation(); } );
+			ed.addEventListener( 'dragstart', function ( ev ) { ev.stopPropagation(); ev.preventDefault(); } );
+			wrap.appendChild( bar );
+			wrap.appendChild( ed );
+			return wrap;
+		}
+
 		function renderBlockCard( b, list ) {
 			var t = typeDef( b.type );
 			var item = el( 'div', 'oknl-ed-field' + ( state.selected === b.uid ? ' is-selected' : '' ) );
-			item.draggable = true;
+			var isEditable = EDITABLE.indexOf( b.type ) >= 0;
+			item.draggable = ! isEditable;
 			item.dataset.uid = b.uid;
 
 			var head = el( 'div', 'oknl-ed-frow' );
-			head.appendChild( el( 'span', 'oknl-ed-handle dashicons dashicons-move' ) );
+			var handle = el( 'span', 'oknl-ed-handle dashicons dashicons-move' );
+			// Drag nur über den Handle, wenn ein Inline-Editor im Block steckt.
+			if ( isEditable ) {
+				handle.addEventListener( 'mousedown', function () { item.draggable = true; } );
+				handle.addEventListener( 'mouseup', function () { item.draggable = false; } );
+			}
+			head.appendChild( handle );
 			head.appendChild( el( 'span', 'dashicons ' + esc( t.icon ) + ' oknl-ed-ficon' ) );
 
 			var ikey = INLINE_KEYS[ b.type ];
@@ -441,6 +533,8 @@
 					zones.appendChild( zone );
 				} );
 				item.appendChild( zones );
+			} else if ( isEditable ) {
+				item.appendChild( renderRichEditor( b ) );
 			} else {
 				var live = el( 'div', 'oknl-ed-live' );
 				live.dataset.uid = b.uid;
@@ -460,6 +554,7 @@
 			} );
 			item.addEventListener( 'dragend', function () {
 				item.classList.remove( 'is-dragging' );
+				item.draggable = ! isEditable;
 				dragCtx = null;
 				clearGhosts();
 			} );
