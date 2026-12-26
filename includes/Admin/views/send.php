@@ -34,6 +34,7 @@ if ( $edit_id || $is_new ) :
 	$from_mail = $draft->sender_email ?? ( Settings::get( 'mail_from_email' ) ?: get_option( 'admin_email' ) );
 	$content   = $draft->content_html ?? '';
 	$sched     = $draft->scheduled_at ?? '';
+	$attach    = array_values( array_filter( array_map( 'absint', (array) json_decode( $draft->attachments ?? '[]', true ) ) ) );
 	?>
 <div class="ok-section-header">
 	<h2><?php echo $draft ? esc_html__( 'Edit campaign', 'oikode-newsletter' ) : esc_html__( 'New newsletter', 'oikode-newsletter' ); ?></h2>
@@ -128,6 +129,15 @@ if ( $edit_id || $is_new ) :
 								<td>
 									<input type="datetime-local" id="oknl-c-sched" name="scheduled_at" value="<?php echo esc_attr( $sched ? str_replace( ' ', 'T', substr( $sched, 0, 16 ) ) : '' ); ?>">
 									<p class="description"><?php esc_html_e( 'Only used for „Schedule". „Send now" queues immediately.', 'oikode-newsletter' ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Attachments', 'oikode-newsletter' ); ?></th>
+								<td>
+									<input type="hidden" name="attachments" id="oknl-c-attach" value="<?php echo esc_attr( wp_json_encode( $attach ) ); ?>">
+									<div id="oknl-c-attach-list"></div>
+									<button type="button" class="ok-btn secondary" id="oknl-c-attach-add" style="margin-top:6px"><?php esc_html_e( 'Add attachment…', 'oikode-newsletter' ); ?></button>
+									<p class="description"><?php esc_html_e( 'Files from the media library, attached to every mail of this campaign.', 'oikode-newsletter' ); ?></p>
 								</td>
 							</tr>
 						</table>

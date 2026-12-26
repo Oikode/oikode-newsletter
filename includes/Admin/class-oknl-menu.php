@@ -367,6 +367,7 @@ final class Menu {
 		$gids  = array_values( array_filter( array_map( 'absint', (array) ( $_POST['group_ids'] ?? [] ) ) ) );
 		$sched = sanitize_text_field( wp_unslash( $_POST['scheduled_at'] ?? '' ) );
 		$sched = '' !== $sched ? str_replace( 'T', ' ', $sched ) . ':00' : null;
+		$attach = array_values( array_filter( array_map( 'absint', (array) json_decode( (string) wp_unslash( $_POST['attachments'] ?? '[]' ), true ) ) ) );
 
 		$status = 'draft';
 		if ( 'schedule' === $mode && $sched ) {
@@ -386,6 +387,7 @@ final class Menu {
 				? wp_kses_post( wp_unslash( $_POST['content_html'] ?? '' ) ) : '',
 			'content_json'  => trim( (string) wp_unslash( $_POST['content_json'] ?? '' ) ) ?: null,
 			'scheduled_at'  => $sched,
+			'attachments'   => $attach ? wp_json_encode( $attach ) : null,
 			'status'        => $status,
 			'created_at'    => current_time( 'mysql' ),
 		] );

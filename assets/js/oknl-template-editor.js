@@ -375,6 +375,51 @@
 			actions.insertBefore( tools, actions.firstChild );
 		}
 
+		// Anhänge der Kampagne (Kampagnen-Seite): Mediathek-Auswahl → IDs ins Hidden-Feld.
+		function mountAttachments() {
+			var input = document.getElementById( 'oknl-c-attach' );
+			var list  = document.getElementById( 'oknl-c-attach-list' );
+			var add   = document.getElementById( 'oknl-c-attach-add' );
+			if ( ! input || ! list || ! add || 'undefined' === typeof wp || ! wp.media ) { return; }
+			var ids = [];
+			try { ids = JSON.parse( input.value || '[]' ) || []; } catch ( e ) { ids = []; }
+			ids = ids.map( function ( x ) { return parseInt( x, 10 ); } ).filter( function ( x ) { return x > 0; } );
+
+			function persist() { input.value = JSON.stringify( ids ); }
+			function draw() {
+				list.innerHTML = '';
+				ids.forEach( function ( id, i ) {
+					var row  = el( 'div', 'oknl-ed-attach-row' );
+					var name = el( 'span', 'oknl-ed-attach-name', 'ID ' + id );
+					wp.media.attachment( id ).fetch().then( function () {
+						var j = wp.media.attachment( id ).toJSON();
+						name.textContent = j.filename || j.title || ( 'ID ' + id );
+						name.title = j.title || '';
+					} );
+					var rm = el( 'button', 'button-link-delete oknl-ed-attach-rm', '×' );
+					rm.type = 'button';
+					rm.addEventListener( 'click', function () { ids.splice( i, 1 ); persist(); draw(); } );
+					row.innerHTML = '<span class="dashicons dashicons-media-default"></span>';
+					row.appendChild( name );
+					row.appendChild( rm );
+					list.appendChild( row );
+				} );
+			}
+			add.addEventListener( 'click', function () {
+				var frame = wp.media( { title: T.attachments || 'Attachments', button: { text: T.attach || 'Attach' }, multiple: true } );
+				frame.on( 'select', function () {
+					frame.state().get( 'selection' ).each( function ( a ) {
+						var id = parseInt( a.id, 10 );
+						if ( id && ids.indexOf( id ) < 0 ) { ids.push( id ); }
+					} );
+					persist();
+					draw();
+				} );
+				frame.open();
+			} );
+			draw();
+		}
+
 		function renderCanvas() {
 			var box = el( 'div', 'oknl-ed-canvas' + ( 'mobile' === ui.viewport ? ' is-mobile' : '' ) );
 
@@ -852,6 +897,7 @@
 		sync();
 		render();
 		mountTopbarTools();
+		mountAttachments();
 	}
 
 	mounts.forEach( init );
