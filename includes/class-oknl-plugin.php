@@ -6,7 +6,10 @@
 namespace Oikode\Newsletter;
 
 use Oikode\Newsletter\Admin\Menu;
+use Oikode\Newsletter\Domain\FormsApi;
 use Oikode\Newsletter\Domain\Subscriber;
+use Oikode\Newsletter\Frontend\Frontend;
+use Oikode\Newsletter\Integrations\Block;
 use Oikode\Newsletter\Mail\BounceChecker;
 use Oikode\Newsletter\Mail\Mailer;
 use Oikode\Newsletter\Storage\MailLogRepository;
@@ -26,6 +29,8 @@ final class Plugin {
 		load_plugin_textdomain( 'oikode-newsletter', false, dirname( OKNL_BASENAME ) . '/languages' );
 
 		add_action( 'init', [ $this, 'handle_token_actions' ] );
+		Frontend::register();
+		Block::register();
 
 		// Cron: Mail-Queue (Intervall aus Einstellungen) + Bounce-Postfach (stündlich)
 		add_filter( 'cron_schedules', [ $this, 'add_cron_schedule' ] );
@@ -84,8 +89,23 @@ final class Plugin {
 			return;
 		}
 
+		if ( 'confirm_forms' === $action ) {
+			$key     = sanitize_text_field( $_GET['oknl_request'] ?? '' );
+			$ok      = FormsApi::confirm( $key, $token );
+			$message = $ok
+				? __( 'Your newsletter subscription has been confirmed.', 'oikode-newsletter' )
+				: __( 'This confirmation link is invalid, expired or has already been used.', 'oikode-newsletter' );
+			wp_die( '<p>' . esc_html( $message ) . '</p><p><a href="' . esc_url( home_url( '/' ) ) . '">'
+				. esc_html__( 'Back to the website', 'oikode-newsletter' ) . '</a></p>',
+				esc_html__( 'Newsletter subscription', 'oikode-newsletter' ), [ 'response' => $ok ? 200 : 400 ] );
+			return;
+		}
+
 		if ( 'confirm' === $action ) {
-			$ok      = Subscriber::confirm_by_token( $token );
+			$ok = Subscriber::confirm_by_token( $token );
+			if ( $ok ) {
+				Frontend::apply_pending_groups( $token );
+			}
 			$page_id = (int) get_option( 'oknl_subscribe_page', 0 );
 			$base    = $page_id ? get_permalink( $page_id ) : '';
 			wp_safe_redirect( add_query_arg( 'oknl_confirmed', $ok ? '1' : '0', $base ?: home_url( '/' ) ) );

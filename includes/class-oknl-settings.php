@@ -25,6 +25,8 @@ final class Settings {
 		// Versand-Queue
 		'cron_interval'    => 5,              // Minuten
 		'cron_batch_size'  => 20,
+		// Anmeldung
+		'doi_enabled'      => 1,
 		// Tracking
 		'tracking_enabled' => 1,
 		// Bounce
@@ -62,6 +64,7 @@ final class Settings {
 			'smtp_secure'     => in_array( $in['smtp_secure'], [ 'tls', 'ssl', 'none' ], true ) ? $in['smtp_secure'] : 'tls',
 			'cron_interval'   => max( 1, min( 60, absint( $in['cron_interval'] ?? 5 ) ) ),
 			'cron_batch_size' => max( 1, min( 500, absint( $in['cron_batch_size'] ?? 20 ) ) ),
+			'doi_enabled'     => ! empty( $in['doi_enabled'] ) ? 1 : 0,
 			'tracking_enabled' => ! empty( $in['tracking_enabled'] ) ? 1 : 0,
 			'bounce_enabled'  => ! empty( $in['bounce_enabled'] ) ? 1 : 0,
 			'bounce_host'     => sanitize_text_field( $in['bounce_host'] ?? '' ),

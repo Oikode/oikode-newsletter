@@ -104,6 +104,11 @@ final class Menu {
 		}
 		update_option( 'oknl_subscribe_page', absint( $_POST['oknl_subscribe_page'] ?? 0 ) );
 		update_option( 'oknl_unsubscribe_page', absint( $_POST['oknl_unsubscribe_page'] ?? 0 ) );
+		update_option( 'oknl_subscribe_form', absint( $_POST['oknl_subscribe_form'] ?? 0 ) );
+		update_option( 'oknl_unsubscribe_form', absint( $_POST['oknl_unsubscribe_form'] ?? 0 ) );
+		if ( isset( $_POST['oknl'] ) ) {
+			\Oikode\Newsletter\Settings::save( wp_unslash( $_POST['oknl'] ?? [] ) );
+		}
 		self::back( self::SLUG_SETTINGS, '&saved=1&section=pages' );
 	}
 
