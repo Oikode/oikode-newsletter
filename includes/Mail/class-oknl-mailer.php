@@ -195,9 +195,11 @@ final class Mailer {
 				$px        = (int) round( self::$render_content_width * $width_pct / 100 );
 				$height    = max( 0, (int) ( $block['height'] ?? 0 ) );
 				$radius    = max( 0, min( 40, (int) ( $block['radius'] ?? 0 ) ) );
+				$fit       = in_array( $block['fit'] ?? '', [ 'cover', 'contain', 'fill' ], true ) ? $block['fit'] : '';
 				$align     = in_array( $block['align'] ?? '', [ 'left', 'center', 'right' ], true ) ? $block['align'] : 'center';
 				$style     = 'width:' . $px . 'px;max-width:100%;border:0;display:inline-block;'
 					. ( $height ? 'height:' . $height . 'px;' : 'height:auto;' )
+					. ( $height && $fit ? 'object-fit:' . $fit . ';' : '' )
 					. ( $radius ? 'border-radius:' . $radius . 'px;' : '' );
 				$img       = '<img src="' . $url . '" width="' . $px . '"'
 					. ( $height ? ' height="' . $height . '"' : '' )

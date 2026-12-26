@@ -36,7 +36,7 @@
 	var DEFAULTS = {
 		heading:      { text: '', level: 'h2', align: 'left', color: '#1f2937', font_size: 22 },
 		text:         { text: '', align: 'left', color: '#374151', font_size: 16 },
-		image:        { url: '', alt: '', width: 100, height: 0, link: '', radius: 0, align: 'center' },
+		image:        { url: '', alt: '', width: 100, height: 0, fit: 'auto', link: '', radius: 0, align: 'center' },
 		button:       { text: 'Button', url: 'https://', align: 'center', bg_color: '#3b82f6', text_color: '#ffffff', font_size: 14, radius: 6, pad_v: 12, pad_h: 24 },
 		divider:      { color: '#e5e7eb' },
 		spacer:       { height: 24 },
@@ -57,6 +57,7 @@
 	var SELECTS    = {
 		align:       [ 'left', 'center', 'right' ],
 		level:       [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ],
+		fit:         [ 'auto', 'cover', 'contain', 'fill' ],
 		ratio:       [ '50-50', '33-67', '67-33' ],
 		font_family: [ 'system', 'arial', 'verdana', 'georgia', 'courier' ]
 	};
