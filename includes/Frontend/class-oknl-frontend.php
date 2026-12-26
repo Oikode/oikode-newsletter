@@ -129,6 +129,13 @@ final class Frontend {
 			$html .= '<p class="oknl-message oknl-message-' . esc_attr( $type ) . '">' . esc_html( $text ) . '</p>';
 		}
 
+		// Nach Doi-Bestätigung nur die Meldung zeigen, ohne Formular.
+		if ( isset( $_GET['oknl_confirmed'] ) ) {
+			$html .= '<p><a href="' . esc_url( remove_query_arg( 'oknl_confirmed' ) ) . '">'
+				. esc_html__( 'Subscribe another address', 'oikode-newsletter' ) . '</a></p></div>';
+			return $html;
+		}
+
 		if ( $okf_form ) {
 			return $html . $okf_form . '</div>';
 		}
@@ -291,6 +298,14 @@ final class Frontend {
 		}
 		foreach ( $messages as [ $type, $text ] ) {
 			$html .= '<p class="oknl-message oknl-message-' . esc_attr( $type ) . '">' . esc_html( $text ) . '</p>';
+		}
+
+		// Nach Abmeldung nur die Meldung zeigen, ohne Formular.
+		if ( isset( $_GET['oknl_unsubscribed'] ) ) {
+			if ( '' !== $subscribe_url ) {
+				$html .= '<p><a href="' . esc_url( $subscribe_url ) . '">' . esc_html__( 'Subscribe to the newsletter', 'oikode-newsletter' ) . '</a></p>';
+			}
+			return $html . '</div>';
 		}
 
 		if ( $okf_form ) {
