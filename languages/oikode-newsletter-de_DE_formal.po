@@ -1018,3 +1018,48 @@ msgstr "— Gruppe —"
 msgid "%d entries processed."
 msgstr "%d Einträge verarbeitet."
 
+msgid "Addons"
+msgstr "Addons"
+
+msgid "Installed, inactive"
+msgstr "Installiert, inaktiv"
+
+msgid "Not installed"
+msgstr "Nicht installiert"
+
+msgid "Integrations"
+msgstr "Integrationen"
+
+msgid "Install &amp; activate"
+msgstr "Installieren &amp; aktivieren"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "Really delete %s?"
+msgstr "%s wirklich löschen?"
+
+msgid "Invalid request."
+msgstr "Ungültige Anfrage."
+
+msgid "Installation failed – please upload the release ZIP manually via Plugins → Add New → “Upload Plugin”."
+msgstr "Installation fehlgeschlagen – bitte das Release-ZIP manuell über Plugins → Installieren → „Plugin hochladen\" hochladen."
+
+msgid "Other Oikode plugins – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active."
+msgstr "Weitere Oikode-Plugins – direkt aus GitHub-Releases installierbar. Integrationen aktivieren sich automatisch, sobald ein Plugin installiert und aktiv ist."
+
+msgid "Form builder: multi-page forms, conditional logic, mail delivery, entries."
+msgstr "Formular-Builder: mehrseitige Formulare, Conditional Logic, Mail-Versand, Einträge."
+
+msgid "ChurchTools integration: events, calendars, groups – blocks, shortcodes, REST."
+msgstr "ChurchTools-Integration: Termine, Kalender, Gruppen – Blöcke, Shortcodes, REST."
+
+msgid "Embed YouTube channels/playlists: videos, livestream status, Gutenberg block."
+msgstr "YouTube-Kanal/-Playlist einbinden: Videos, Livestream-Status, Gutenberg-Block."
+
+msgid "Field type “Newsletter”: opt-in subscription inside any form (double opt-in)."
+msgstr "Feldtyp „Newsletter\": Opt-in-Anmeldung in jedem Formular (Double-Opt-in)."
+
+msgid "Signup & unsubscribe form selectable in the newsletter settings."
+msgstr "Anmelde- & Abmeldeformular in den Newsletter-Einstellungen wählbar."
+

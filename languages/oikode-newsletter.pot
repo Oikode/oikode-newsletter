@@ -1483,3 +1483,48 @@ msgstr ""
 msgid "%d entries processed."
 msgstr ""
 
+msgid "Addons"
+msgstr ""
+
+msgid "Installed, inactive"
+msgstr ""
+
+msgid "Not installed"
+msgstr ""
+
+msgid "Integrations"
+msgstr ""
+
+msgid "Install &amp; activate"
+msgstr ""
+
+msgid "GitHub"
+msgstr ""
+
+msgid "Really delete %s?"
+msgstr ""
+
+msgid "Invalid request."
+msgstr ""
+
+msgid "Installation failed – please upload the release ZIP manually via Plugins → Add New → “Upload Plugin”."
+msgstr ""
+
+msgid "Other Oikode plugins – installable directly from GitHub releases. Integrations activate automatically once a plugin is installed and active."
+msgstr ""
+
+msgid "Form builder: multi-page forms, conditional logic, mail delivery, entries."
+msgstr ""
+
+msgid "ChurchTools integration: events, calendars, groups – blocks, shortcodes, REST."
+msgstr ""
+
+msgid "Embed YouTube channels/playlists: videos, livestream status, Gutenberg block."
+msgstr ""
+
+msgid "Field type “Newsletter”: opt-in subscription inside any form (double opt-in)."
+msgstr ""
+
+msgid "Signup & unsubscribe form selectable in the newsletter settings."
+msgstr ""
+
