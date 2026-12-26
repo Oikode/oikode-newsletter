@@ -8,6 +8,7 @@ namespace Oikode\Newsletter\Admin;
 use Oikode\Newsletter\Settings;
 use Oikode\Newsletter\Storage\CampaignRepository;
 use Oikode\Newsletter\Storage\GroupRepository;
+use Oikode\Newsletter\Storage\MailLogRepository;
 use Oikode\Newsletter\Storage\SubscriberRepository;
 use Oikode\Newsletter\Storage\TemplateRepository;
 
@@ -165,6 +166,7 @@ endif;
 
 /* ── LISTE ──────────────────────────────────────────────────────────────── */
 $campaigns = CampaignRepository::list( 100 );
+$stats     = MailLogRepository::campaign_stats( wp_list_pluck( $campaigns, 'id' ) );
 ?>
 <div class="ok-section-header">
 	<h2><?php esc_html_e( 'Newsletter', 'oikode-newsletter' ); ?></h2>
@@ -183,6 +185,7 @@ $campaigns = CampaignRepository::list( 100 );
 			<th><?php esc_html_e( 'Subject', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Template', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Recipients', 'oikode-newsletter' ); ?></th>
+			<th><?php esc_html_e( 'Stats', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Status', 'oikode-newsletter' ); ?></th>
 			<th><?php esc_html_e( 'Date', 'oikode-newsletter' ); ?></th>
 			<th></th>
@@ -202,6 +205,26 @@ $campaigns = CampaignRepository::list( 100 );
 				</td>
 				<td><?php echo esc_html( $c->template_name ?: '—' ); ?></td>
 				<td><?php echo '' !== $label ? esc_html( $label ) : '<em>' . esc_html__( 'All', 'oikode-newsletter' ) . '</em>'; ?><?php echo $c->recipient_count ? ' (' . (int) $c->recipient_count . ')' : ''; ?></td>
+				<td class="oknl-camp-stats">
+					<?php
+					$st = $stats[ (int) $c->id ] ?? null;
+					if ( ! $st || ! $st['sent'] ) :
+						echo '—';
+					else :
+						$rate = $st['sent'] ? round( 100 * $st['opened'] / $st['sent'] ) : 0;
+						?>
+						<div><strong><?php echo (int) $st['opened']; ?>/<?php echo (int) $st['sent']; ?></strong>
+							<?php esc_html_e( 'Opened', 'oikode-newsletter' ); ?> (<?php echo (int) $rate; ?>%)</div>
+						<div class="oknl-camp-stats-sub"><?php
+							$bits = [];
+							if ( $st['clicked'] ) { $bits[] = sprintf( __( '%d clicks', 'oikode-newsletter' ), $st['clicked'] ); }
+							if ( $st['bounced'] ) { $bits[] = sprintf( __( '%d bounces', 'oikode-newsletter' ), $st['bounced'] ); }
+							if ( $st['failed'] ) { $bits[] = sprintf( __( '%d failed', 'oikode-newsletter' ), $st['failed'] ); }
+							if ( $st['pending'] ) { $bits[] = sprintf( __( '%d pending', 'oikode-newsletter' ), $st['pending'] ); }
+							echo esc_html( implode( ' · ', $bits ) ?: sprintf( __( '%d sent', 'oikode-newsletter' ), $st['sent'] ) );
+						?></div>
+					<?php endif; ?>
+				</td>
 				<td><span class="ok-badge ok-badge-<?php echo esc_attr( Menu::campaign_badge_class( $c->status ) ); ?>"><?php echo esc_html( Menu::campaign_status_label( $c->status ) ); ?></span></td>
 				<td><?php echo esc_html( $date ); ?></td>
 				<td class="ok-actions">

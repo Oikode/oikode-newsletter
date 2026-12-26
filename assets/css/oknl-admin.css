@@ -1955,3 +1955,7 @@ body[class*="_page_oikode-"] .error:not(.ok-wrap .error) {
 .oknl-ed-attach-row .dashicons { color: #787c82; font-size: 16px; width: 16px; height: 16px; }
 .oknl-ed-attach-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oknl-ed-attach-rm { color: #b32d2e; text-decoration: none; padding: 0 2px; }
+
+/* Campaign stats column */
+.oknl-camp-stats { font-size: 12px; line-height: 1.5; white-space: nowrap; }
+.oknl-camp-stats-sub { color: #787c82; }

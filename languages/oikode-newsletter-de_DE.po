@@ -982,3 +982,15 @@ msgstr "— eingebautes Formular —"
 msgid "— choose —"
 msgstr "— wählen —"
 
+msgid "Stats"
+msgstr "Statistik"
+
+msgid "%d failed"
+msgstr "%d fehlgeschlagen"
+
+msgid "%d pending"
+msgstr "%d ausstehend"
+
+msgid "%d sent"
+msgstr "%d gesendet"
+

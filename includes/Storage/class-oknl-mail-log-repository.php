@@ -35,6 +35,40 @@ final class MailLogRepository {
 		);
 	}
 
+	/** Aggregierte Versand-Stats pro Kampagne (für die Übersicht). */
+	public static function campaign_stats( array $campaign_ids ): array {
+		global $wpdb;
+		$ids = array_values( array_filter( array_map( 'absint', $campaign_ids ) ) );
+		if ( ! $ids ) {
+			return [];
+		}
+		$in   = implode( ',', $ids );
+		$rows = $wpdb->get_results(
+			'SELECT campaign_id,
+				COUNT(*) AS total,
+				SUM(CASE WHEN sent_at IS NOT NULL THEN 1 ELSE 0 END) AS sent,
+				SUM(CASE WHEN opened_at IS NOT NULL THEN 1 ELSE 0 END) AS opened,
+				SUM(CASE WHEN clicked_at IS NOT NULL THEN 1 ELSE 0 END) AS clicked,
+				SUM(CASE WHEN bounced_at IS NOT NULL OR status = "bounced" THEN 1 ELSE 0 END) AS bounced,
+				SUM(CASE WHEN status = "failed" THEN 1 ELSE 0 END) AS failed,
+				SUM(CASE WHEN status IN ("queued", "processing") THEN 1 ELSE 0 END) AS pending
+			FROM ' . self::table() . " WHERE campaign_id IN ($in) GROUP BY campaign_id"
+		);
+		$out = [];
+		foreach ( $rows ?: [] as $r ) {
+			$out[ (int) $r->campaign_id ] = [
+				'total'   => (int) $r->total,
+				'sent'    => (int) $r->sent,
+				'opened'  => (int) $r->opened,
+				'clicked' => (int) $r->clicked,
+				'bounced' => (int) $r->bounced,
+				'failed'  => (int) $r->failed,
+				'pending' => (int) $r->pending,
+			];
+		}
+		return $out;
+	}
+
 	public static function count( array $args = [] ): int {
 		global $wpdb;
 		$where = '';
