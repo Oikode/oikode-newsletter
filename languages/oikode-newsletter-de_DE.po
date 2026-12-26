@@ -1,0 +1,984 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Oikode Newsletter\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%1$d–%2$d of %3$d"
+msgstr "%1$d–%2$d von %3$d"
+
+msgid "%d bounces"
+msgstr "%d Bounces"
+
+msgid "%d clicks"
+msgstr "%d Klicks"
+
+msgid "%d entries"
+msgstr "%d Einträge"
+
+msgid "(copy)"
+msgstr "(Kopie)"
+
+msgid "(no subject)"
+msgstr "(kein Betreff)"
+
+msgid "A newsletter content block could not be processed."
+msgstr "Ein Inhaltsblock des Newsletters konnte nicht verarbeitet werden."
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Add attachment…"
+msgstr "Anhang hinzufügen…"
+
+msgid "Alignment"
+msgstr "Ausrichtung"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "All (%d active)"
+msgstr "Alle (%d aktiv)"
+
+msgid "All groups"
+msgstr "Alle Gruppen"
+
+msgid "All statuses"
+msgstr "Alle Status"
+
+msgid "Alt text"
+msgstr "Alt-Text"
+
+msgid "Attachments"
+msgstr "Anhänge"
+
+msgid "Auto (natural size)"
+msgstr "Auto (Originalgröße)"
+
+msgid "Available for form signups (oikode-forms)"
+msgstr "Für Formular-Anmeldungen verfügbar (oikode-forms)"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Back to history"
+msgstr "Zurück zum Verlauf"
+
+msgid "Back to list"
+msgstr "Zurück zur Liste"
+
+msgid "Back to the website"
+msgstr "Zurück zur Website"
+
+msgid "Background"
+msgstr "Hintergrund"
+
+msgid "Batch size"
+msgstr "Stapelgröße"
+
+msgid "Block settings"
+msgstr "Block-Einstellungen"
+
+msgid "Block width (%)"
+msgstr "Blockbreite (%)"
+
+msgid "Blocks"
+msgstr "Blöcke"
+
+msgid "Body"
+msgstr "Text"
+
+msgid "Bounce check"
+msgstr "Bounce-Prüfung"
+
+msgid "Bounce notification received."
+msgstr "Bounce-Benachrichtigung empfangen."
+
+msgid "Bounced"
+msgstr "Zurückgewiesen"
+
+msgid "Button"
+msgstr "Button"
+
+msgid "Campaign not found."
+msgstr "Kampagne nicht gefunden."
+
+msgid "Campaign sections"
+msgstr "Kampagnen-Bereiche"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Change image"
+msgstr "Bild ändern"
+
+msgid "Check bounce mailbox hourly"
+msgstr "Bounce-Postfach stündlich prüfen"
+
+msgid "Check delivery"
+msgstr "Zustellung prüfen"
+
+msgid "Choose image"
+msgstr "Bild wählen"
+
+msgid "Click a block type or drag it here."
+msgstr "Blocktyp anklicken oder hierher ziehen."
+
+msgid "Clicked"
+msgstr "Geklickt"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Color"
+msgstr "Farbe"
+
+msgid "Column ratio"
+msgstr "Spaltenverhältnis"
+
+msgid "Columns"
+msgstr "Spalten"
+
+msgid "Confirm newsletter subscription"
+msgstr "Newsletter-Anmeldung bestätigen"
+
+msgid "Confirm newsletter unsubscribe"
+msgstr "Newsletter-Abmeldung bestätigen"
+
+msgid "Confirm subscription"
+msgstr "Anmeldung bestätigen"
+
+msgid "Confirmation link"
+msgstr "Bestätigungslink"
+
+msgid "Contain (letterbox)"
+msgstr "Einpassen (Letterbox)"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "Content background"
+msgstr "Inhaltshintergrund"
+
+msgid "Content block"
+msgstr "Inhaltsblock"
+
+msgid "Copy as new draft"
+msgstr "Als neuen Entwurf kopieren"
+
+msgid "Corner radius (px)"
+msgstr "Eckenradius (px)"
+
+msgid "Count"
+msgstr "Anzahl"
+
+msgid "Cover (crop to fill)"
+msgstr "Füllen (zuschneiden)"
+
+msgid "Create group"
+msgstr "Gruppe erstellen"
+
+msgid "Create newsletter"
+msgstr "Newsletter erstellen"
+
+msgid "Created"
+msgstr "Erstellt"
+
+msgid "Custom address"
+msgstr "Eigene Adresse"
+
+msgid "Data"
+msgstr "Daten"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date:"
+msgstr "Datum:"
+
+msgid "Default subject"
+msgstr "Standard-Betreff"
+
+msgid "Default: keep subscribers, groups, campaigns and logs."
+msgstr "Standard: Abonnenten, Gruppen, Kampagnen und Logs behalten."
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete all plugin data (tables, options) on uninstall"
+msgstr "Beim Deinstallieren alle Plugin-Daten löschen (Tabellen, Optionen)"
+
+msgid "Delivery"
+msgstr "Versand"
+
+msgid "Delivery result unclear. Check with the mail provider before resending."
+msgstr "Zustellergebnis unklar. Vor dem erneuten Senden beim Mail-Anbieter prüfen."
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Design"
+msgstr "Design"
+
+msgid "Distribution lists for campaigns and signup forms."
+msgstr "Verteilerlisten für Kampagnen und Anmeldeformulare."
+
+msgid "Divider"
+msgstr "Trennlinie"
+
+msgid "Double opt-in"
+msgstr "Double-Opt-in"
+
+msgid "Draft"
+msgstr "Entwurf"
+
+msgid "Drag to resize"
+msgstr "Ziehen zum Skalieren"
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Edit campaign"
+msgstr "Kampagne bearbeiten"
+
+msgid "Edit subscriber"
+msgstr "Abonnent bearbeiten"
+
+msgid "Edit template"
+msgstr "Vorlage bearbeiten"
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+msgid "Enabled"
+msgstr "Aktiviert"
+
+msgid "Enter content…"
+msgstr "Inhalt eingeben…"
+
+msgid "Entity"
+msgstr "Eintrag"
+
+msgid "Exception during test delivery. Result unclear; check with the mail provider before retrying."
+msgstr "Fehler beim Testversand. Ergebnis unklar; vor erneutem Versuch beim Mail-Anbieter prüfen."
+
+msgid "Export CSV"
+msgstr "CSV exportieren"
+
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+msgid "Files from the media library, attached to every mail of this campaign."
+msgstr "Dateien aus der Mediathek, die an jede Mail dieser Kampagne angehängt werden."
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "First name"
+msgstr "Vorname"
+
+msgid "Font family"
+msgstr "Schriftart"
+
+msgid "Font size (px)"
+msgstr "Schriftgröße (px)"
+
+msgid "Footer"
+msgstr "Fußzeile"
+
+msgid "Forms"
+msgstr "Formulare"
+
+msgid "From address"
+msgstr "Absender-Adresse"
+
+msgid "From name"
+msgstr "Absender-Name"
+
+msgid "Full (fluid)"
+msgstr "Voll (fluid)"
+
+msgid "Full width"
+msgstr "Volle Breite"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Group"
+msgstr "Gruppe"
+
+msgid "Groups"
+msgstr "Gruppen"
+
+msgid "HTML source (used only when the builder is empty)"
+msgstr "HTML-Quelltext (nur verwendet, wenn der Builder leer ist)"
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "Heading level"
+msgstr "Überschriften-Ebene"
+
+msgid "Height (px)"
+msgstr "Höhe (px)"
+
+msgid "History"
+msgstr "Verlauf"
+
+msgid "Horizontal padding (px)"
+msgstr "Horizontaler Abstand (px)"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "How often WP-Cron processes the mail queue."
+msgstr "Wie oft WP-Cron die Mail-Warteschlange abarbeitet."
+
+msgid "I would like to subscribe to the newsletter. The subscription can be revoked at any time."
+msgstr "Ich möchte den Newsletter abonnieren. Das Abonnement kann jederzeit widerrufen werden."
+
+msgid "IMAP host"
+msgstr "IMAP-Host"
+
+msgid "If this address is subscribed, you will receive an email with an unsubscribe link shortly."
+msgstr "Falls diese Adresse angemeldet ist, erhältst du in Kürze eine E-Mail mit einem Abmeldelink."
+
+msgid "If you did not request this subscription, please ignore this message."
+msgstr "Falls du diese Anmeldung nicht angefordert hast, ignoriere diese Nachricht bitte."
+
+msgid "If you did not request this, please ignore this message."
+msgstr "Falls du dies nicht angefordert hast, ignoriere diese Nachricht bitte."
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Image fit"
+msgstr "Bildanpassung"
+
+msgid "Import data from the old av-newsletter plugin (av_* tables). The import is idempotent — running it again only picks up rows that are not migrated yet."
+msgstr "Daten aus dem alten Plugin av-newsletter importieren (av_*-Tabellen). Der Import ist idempotent — ein erneuter Lauf holt nur noch nicht migrierte Zeilen."
+
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgid "Invalid email address."
+msgstr "Ungültige E-Mail-Adresse."
+
+msgid "Invalid newsletter request."
+msgstr "Ungültige Newsletter-Anfrage."
+
+msgid "Invalid request. Please reload the page and try again."
+msgstr "Ungültige Anfrage. Bitte Seite neu laden und erneut versuchen."
+
+msgid "Last migration result"
+msgstr "Letztes Migrationsergebnis"
+
+msgid "Last name"
+msgstr "Nachname"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "Left column"
+msgstr "Linke Spalte"
+
+msgid "Link URL (optional)"
+msgstr "Link-URL (optional)"
+
+msgid "Link color"
+msgstr "Linkfarbe"
+
+msgid "Linked existing"
+msgstr "Vorhandene verknüpft"
+
+msgid "Links (icon|label|url per line)"
+msgstr "Links (icon|label|url pro Zeile)"
+
+msgid "Lists"
+msgstr "Listen"
+
+msgid "Mail"
+msgstr "Mail"
+
+msgid "Mail & SMTP"
+msgstr "Mail & SMTP"
+
+msgid "Mail delivery"
+msgstr "Mail-Versand"
+
+msgid "Mail delivery, queue, bounce handling, pages and data."
+msgstr "Mailversand, Warteschlange, Bounce-Handling, Seiten und Daten."
+
+msgid "Mail settings"
+msgstr "Mail-Einstellungen"
+
+msgid "Mail width"
+msgstr "Mail-Breite"
+
+msgid "Mailbox"
+msgstr "Postfach"
+
+msgid "Mails per run. Lower values are gentler on shared hosting."
+msgstr "Mails pro Lauf. Niedrigere Werte schonen Shared Hosting."
+
+msgid "Manage"
+msgstr "Verwalten"
+
+msgid "Manage groups"
+msgstr "Gruppen verwalten"
+
+msgid "Manual (newsletter)"
+msgstr "Manuell (Newsletter)"
+
+msgid "Manual templates are selectable when creating a newsletter."
+msgstr "Manuelle Vorlagen sind beim Erstellen eines Newsletters wählbar."
+
+msgid "Migrated"
+msgstr "Migriert"
+
+msgid "Migration"
+msgstr "Migration"
+
+msgid "Mobile width"
+msgstr "Mobile Breite"
+
+msgid "Move down"
+msgstr "Nach unten"
+
+msgid "Move up"
+msgstr "Nach oben"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "New group"
+msgstr "Neue Gruppe"
+
+msgid "New newsletter"
+msgstr "Neuer Newsletter"
+
+msgid "New subscriber"
+msgstr "Neuer Abonnent"
+
+msgid "New template"
+msgstr "Neue Vorlage"
+
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgid "Newsletter delivery skipped: no active subscription."
+msgstr "Newsletter-Versand übersprungen: kein aktives Abonnement."
+
+msgid "Newsletter issues with content, recipients and delivery status. Reusable designs live under Templates."
+msgstr "Newsletter-Ausgaben mit Inhalt, Empfängern und Zustellstatus. Wiederverwendbare Designs unter Vorlagen."
+
+msgid "Newsletter management: subscribers, groups, templates, campaigns."
+msgstr "Newsletter-Verwaltung: Abonnenten, Gruppen, Vorlagen, Kampagnen."
+
+msgid "Newsletter queue (every %d minutes)"
+msgstr "Newsletter-Warteschlange (alle %d Minuten)"
+
+msgid "Newsletter signup"
+msgstr "Newsletter-Anmeldung"
+
+msgid "Newsletter subscription"
+msgstr "Newsletter-Abonnement"
+
+msgid "No av_* tables found in this database — nothing to migrate."
+msgstr "Keine av_*-Tabellen in dieser Datenbank gefunden — nichts zu migrieren."
+
+msgid "No campaigns yet."
+msgstr "Noch keine Kampagnen."
+
+msgid "No groups yet."
+msgstr "Noch keine Gruppen."
+
+msgid "No image selected"
+msgstr "Kein Bild gewählt"
+
+msgid "No newsletters in the history yet."
+msgstr "Noch keine Newsletter im Verlauf."
+
+msgid "No newsletters yet."
+msgstr "Noch keine Newsletter."
+
+msgid "No permission."
+msgstr "Keine Berechtigung."
+
+msgid "No recipients for this selection."
+msgstr "Keine Empfänger für diese Auswahl."
+
+msgid "No subscribers found."
+msgstr "Keine Abonnenten gefunden."
+
+msgid "No template (own design)"
+msgstr "Keine Vorlage (eigenes Design)"
+
+msgid "No templates yet."
+msgstr "Noch keine Vorlagen."
+
+msgid "None"
+msgstr "Keine"
+
+msgid "Note"
+msgstr "Notiz"
+
+msgid "Notes: subscribers keep status + token and are flagged source=av-import; duplicates (same email+name) are linked, not duplicated. Campaigns that were queued/sending are imported as cancelled. Templates keep their block JSON — the editor migrates legacy blocks on open."
+msgstr "Hinweise: Abonnenten behalten Status + Token und werden als source=av-import markiert; Duplikate (gleiche E-Mail+Name) werden verknüpft, nicht dupliziert. Kampagnen im Status queued/sending werden als abgebrochen importiert. Vorlagen behalten ihr Block-JSON — der Editor migriert alte Blöcke beim Öffnen."
+
+msgid "Oikode Newsletter"
+msgstr "Oikode Newsletter"
+
+msgid "On form submission"
+msgstr "Beim Absenden des Formulars"
+
+msgid "Opened"
+msgstr "Geöffnet"
+
+msgid "Optional. A template provides the layout; your content is placed at {{mail_content}}."
+msgstr "Optional. Eine Vorlage liefert das Layout; dein Inhalt wird an {{mail_content}} platziert."
+
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "Padding (px)"
+msgstr "Abstand (px)"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "Partial"
+msgstr "Teilweise"
+
+msgid "Password"
+msgstr "Passwort"
+
+msgid "Pending"
+msgstr "Ausstehend"
+
+msgid "Placeholder"
+msgstr "Platzhalter"
+
+msgid "Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}, {{confirm_link}}."
+msgstr "Platzhalter: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}, {{confirm_link}}."
+
+msgid "Placeholders: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}."
+msgstr "Platzhalter: {{first_name}}, {{last_name}}, {{email}}, {{site_name}}, {{unsubscribe_link}}."
+
+msgid "Placeholder…"
+msgstr "Platzhalter…"
+
+msgid "Please check your inbox: we sent you an email with a confirmation link."
+msgstr "Bitte prüfe dein Postfach: Wir haben dir eine E-Mail mit einem Bestätigungslink geschickt."
+
+msgid "Please confirm the consent to receive the newsletter."
+msgstr "Bitte bestätige die Einwilligung zum Newsletter-Empfang."
+
+msgid "Please confirm your newsletter subscription"
+msgstr "Bitte bestätige dein Newsletter-Abonnement"
+
+msgid "Please confirm your newsletter subscription via the following link. The link is valid for 48 hours."
+msgstr "Bitte bestätige dein Newsletter-Abonnement über folgenden Link. Der Link ist 48 Stunden gültig."
+
+msgid "Please enter a subject and newsletter content. A template is optional."
+msgstr "Bitte Betreff und Newsletter-Inhalt eingeben. Eine Vorlage ist optional."
+
+msgid "Please enter a valid email address."
+msgstr "Bitte eine gültige E-Mail-Adresse eingeben."
+
+msgid "Preparing"
+msgstr "Wird vorbereitet"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Processing"
+msgstr "In Verarbeitung"
+
+msgid "Processing failed before delivery."
+msgstr "Verarbeitung vor der Zustellung fehlgeschlagen."
+
+msgid "Processing. Check delivery status before resending after an abort."
+msgstr "In Verarbeitung. Vor erneutem Senden nach einem Abbruch den Zustellstatus prüfen."
+
+msgid "Queue interval (minutes)"
+msgstr "Warteschlangen-Intervall (Minuten)"
+
+msgid "Queue this newsletter for all selected recipients now?"
+msgstr "Diesen Newsletter jetzt für alle gewählten Empfänger einreihen?"
+
+msgid "Queued"
+msgstr "Eingereiht"
+
+msgid "Really delete?"
+msgstr "Wirklich löschen?"
+
+msgid "Really delete? Assignments are removed too."
+msgstr "Wirklich löschen? Zuordnungen werden ebenfalls entfernt."
+
+msgid "Recent campaigns"
+msgstr "Letzte Kampagnen"
+
+msgid "Recipient"
+msgstr "Empfänger"
+
+msgid "Recipients"
+msgstr "Empfänger"
+
+msgid "Recipients:"
+msgstr "Empfänger:"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Reply-To"
+msgstr "Antwort-an"
+
+msgid "Request unsubscribe link"
+msgstr "Abmeldelink anfordern"
+
+msgid "Require email confirmation before activating a subscription"
+msgstr "E-Mail-Bestätigung vor Aktivierung eines Abonnements verlangen"
+
+msgid "Requires the PHP IMAP extension. Bounced addresses are marked and excluded from future sends."
+msgstr "Erfordert die PHP-IMAP-Erweiterung. Zurückgewiesene Adressen werden markiert und künftig ausgeschlossen."
+
+msgid "Reusable mail templates with default subject and layout."
+msgstr "Wiederverwendbare Mail-Vorlagen mit Standard-Betreff und Layout."
+
+msgid "Right column"
+msgstr "Rechte Spalte"
+
+msgid "Rows"
+msgstr "Zeilen"
+
+msgid "Run migration"
+msgstr "Migration starten"
+
+msgid "SMTP"
+msgstr "SMTP"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Save draft"
+msgstr "Entwurf speichern"
+
+msgid "Schedule"
+msgstr "Planen"
+
+msgid "Scheduled"
+msgstr "Geplant"
+
+msgid "Scheduled, running and completed newsletters with delivery status. Drafts live in the Newsletter list."
+msgstr "Geplante, laufende und abgeschlossene Newsletter mit Zustellstatus. Entwürfe stehen in der Newsletter-Liste."
+
+msgid "Search email/name…"
+msgstr "E-Mail/Name suchen…"
+
+msgid "Select a block to edit its settings."
+msgstr "Block auswählen, um seine Einstellungen zu bearbeiten."
+
+msgid "Send now"
+msgstr "Jetzt senden"
+
+msgid "Send queue"
+msgstr "Warteschlange senden"
+
+msgid "Send test mail"
+msgstr "Testmail senden"
+
+msgid "Sender"
+msgstr "Absender"
+
+msgid "Sender & schedule"
+msgstr "Absender & Zeitplan"
+
+msgid "Sender:"
+msgstr "Absender:"
+
+msgid "Sending"
+msgstr "Wird gesendet"
+
+msgid "Sends the saved campaign content (or template) to a single address."
+msgstr "Sendet den gespeicherten Kampagnen-Inhalt (oder die Vorlage) an eine einzelne Adresse."
+
+msgid "Sent"
+msgstr "Gesendet"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+msgid "Settings sections"
+msgstr "Einstellungs-Bereiche"
+
+msgid "Should contain the [oknl_subscribe] shortcode (auto-created on activation)."
+msgstr "Sollte den Shortcode [oknl_subscribe] enthalten (wird bei Aktivierung automatisch angelegt)."
+
+msgid "Should contain the [oknl_unsubscribe] shortcode."
+msgstr "Sollte den Shortcode [oknl_unsubscribe] enthalten."
+
+msgid "Signup"
+msgstr "Anmeldung"
+
+msgid "Signup form (oikode-forms)"
+msgstr "Anmeldeformular (oikode-forms)"
+
+msgid "Signup page"
+msgstr "Anmeldeseite"
+
+msgid "Since"
+msgstr "Seit"
+
+msgid "Site URL"
+msgstr "Website-URL"
+
+msgid "Site admin"
+msgstr "Website-Admin"
+
+msgid "Site name"
+msgstr "Website-Name"
+
+msgid "Skipped"
+msgstr "Übersprungen"
+
+msgid "Social links"
+msgstr "Social Links"
+
+msgid "Source table"
+msgstr "Quelltabelle"
+
+msgid "Source: av-newsletter"
+msgstr "Quelle: av-newsletter"
+
+msgid "Spacer"
+msgstr "Abstandshalter"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Stretch (may distort)"
+msgstr "Strecken (kann verzerren)"
+
+msgid "Styles"
+msgstr "Stile"
+
+msgid "Subject"
+msgstr "Betreff"
+
+msgid "Subscribe"
+msgstr "Abonnieren"
+
+msgid "Subscribe another address"
+msgstr "Weitere Adresse anmelden"
+
+msgid "Subscribe to the newsletter"
+msgstr "Newsletter abonnieren"
+
+msgid "Subscriber"
+msgstr "Abonnent"
+
+msgid "Subscribers"
+msgstr "Abonnenten"
+
+msgid "Subscribers, groups and mail delivery at a glance."
+msgstr "Abonnenten, Gruppen und Mailversand auf einen Blick."
+
+msgid "System"
+msgstr "System"
+
+msgid "Template"
+msgstr "Vorlage"
+
+msgid "Template name"
+msgstr "Vorlagenname"
+
+msgid "Template sections"
+msgstr "Vorlagen-Bereiche"
+
+msgid "Templates"
+msgstr "Vorlagen"
+
+msgid "Test mail"
+msgstr "Testmail"
+
+msgid "Test mail:"
+msgstr "Testmail:"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Text color"
+msgstr "Textfarbe"
+
+msgid "Thank you for subscribing!"
+msgstr "Danke für deine Anmeldung!"
+
+msgid "The associated newsletter no longer exists."
+msgstr "Der zugehörige Newsletter existiert nicht mehr."
+
+msgid "The confirmation email could not be sent. Please try again later."
+msgstr "Die Bestätigungsmail konnte nicht gesendet werden. Bitte später erneut versuchen."
+
+msgid "The confirmation link is invalid or has already been used."
+msgstr "Der Bestätigungslink ist ungültig oder wurde bereits verwendet."
+
+msgid "The fastest way: use the unsubscribe link at the end of a newsletter. Alternatively, you can request an unsubscribe email here."
+msgstr "Am schnellsten geht es über den Abmeldelink am Ende eines Newsletters. Alternativ kannst du hier eine Abmelde-E-Mail anfordern."
+
+msgid "The newsletter confirmation could not be sent yet."
+msgstr "Die Newsletter-Bestätigung konnte noch nicht gesendet werden."
+
+msgid "The newsletter confirmation could not be sent."
+msgstr "Die Newsletter-Bestätigung konnte nicht gesendet werden."
+
+msgid "The newsletter contains an invalid content block."
+msgstr "Der Newsletter enthält einen ungültigen Inhaltsblock."
+
+msgid "The newsletter content is invalid. Please save it again in the editor."
+msgstr "Der Newsletter-Inhalt ist ungültig. Bitte im Editor erneut speichern."
+
+msgid "The newsletter request could not be processed."
+msgstr "Die Newsletter-Anfrage konnte nicht verarbeitet werden."
+
+msgid "The newsletter request is already being processed."
+msgstr "Die Newsletter-Anfrage wird bereits verarbeitet."
+
+msgid "The subscription could not be processed. Please try again later."
+msgstr "Das Abonnement konnte nicht verarbeitet werden. Bitte später erneut versuchen."
+
+msgid "The unsubscribe email could not be sent."
+msgstr "Die Abmelde-E-Mail konnte nicht gesendet werden."
+
+msgid "The unsubscribe link is invalid or has already been used."
+msgstr "Der Abmeldelink ist ungültig oder wurde bereits verwendet."
+
+msgid "This confirmation link is invalid, expired or has already been used."
+msgstr "Dieser Bestätigungslink ist ungültig, abgelaufen oder wurde bereits verwendet."
+
+msgid "Transport"
+msgstr "Transport"
+
+msgid "Trigger"
+msgstr "Auslöser"
+
+msgid "Trigger & recipient"
+msgstr "Auslöser & Empfänger"
+
+msgid "Two columns"
+msgstr "Zwei Spalten"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Uncertain"
+msgstr "Unklar"
+
+msgid "Uninstall"
+msgstr "Deinstallation"
+
+msgid "Unsubscribe"
+msgstr "Abmelden"
+
+msgid "Unsubscribe form (oikode-forms)"
+msgstr "Abmeldeformular (oikode-forms)"
+
+msgid "Unsubscribe from newsletter"
+msgstr "Vom Newsletter abmelden"
+
+msgid "Unsubscribe from the newsletter"
+msgstr "Vom Newsletter abmelden"
+
+msgid "Unsubscribe link"
+msgstr "Abmeldelink"
+
+msgid "Unsubscribe newsletter"
+msgstr "Newsletter abbestellen"
+
+msgid "Unsubscribe page"
+msgstr "Abmeldeseite"
+
+msgid "Unsubscribed"
+msgstr "Abgemeldet"
+
+msgid "Username"
+msgstr "Benutzername"
+
+msgid "Vertical padding (px)"
+msgstr "Vertikaler Abstand (px)"
+
+msgid "Visibility"
+msgstr "Sichtbarkeit"
+
+msgid "Width (%)"
+msgstr "Breite (%)"
+
+msgid "Without a selection, the newsletter goes to all active subscribers. Subscribers in multiple groups receive it only once."
+msgstr "Ohne Auswahl geht der Newsletter an alle aktiven Abonnenten. Abonnenten in mehreren Gruppen erhalten ihn nur einmal."
+
+msgid "Year"
+msgstr "Jahr"
+
+msgid "You have been unsubscribed from the newsletter."
+msgstr "Du wurdest vom Newsletter abgemeldet."
+
+msgid "You requested to unsubscribe from the newsletter. Click the following link to complete the unsubscribe."
+msgstr "Du hast die Abmeldung vom Newsletter angefordert. Klicke auf folgenden Link, um die Abmeldung abzuschließen."
+
+msgid "Your newsletter subscription has been confirmed."
+msgstr "Dein Newsletter-Abonnement wurde bestätigt."
+
+msgid "Your newsletter subscription has been confirmed. Thank you!"
+msgstr "Dein Newsletter-Abonnement wurde bestätigt. Danke!"
+
+msgid "Your subscription has been updated."
+msgstr "Dein Abonnement wurde aktualisiert."
+
+msgid "active subscribers"
+msgstr "aktive Abonnenten"
+
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+msgid "pending"
+msgstr "ausstehend"
+
+msgid "private (admin only)"
+msgstr "privat (nur Admin)"
+
+msgid "public (self-subscribable)"
+msgstr "öffentlich (selbst anmeldbar)"
+
+msgid "queued mails — transport: %s"
+msgstr "Mails in Warteschlange — Transport: %s"
+
+msgid "recipient groups"
+msgstr "Empfängergruppen"
+
+msgid "sent to %s"
+msgstr "gesendet an %s"
+
+msgid "test@example.org"
+msgstr "test@example.org"
+
+msgid "wp_mail() returned false. Please check the delivery configuration and mail server."
+msgstr "wp_mail() hat false zurückgegeben. Bitte Versandkonfiguration und Mailserver prüfen."
+
+msgid "— built-in form —"
+msgstr "— eingebautes Formular —"
+
+msgid "— choose —"
+msgstr "— wählen —"
+
