@@ -31,7 +31,7 @@ $oknl_card = function ( string $key, array $a ) use ( $oknl_ad ) {
 		<p class="ok-addon-desc"><?php echo esc_html( $a['desc'] ?? Addons::family_description( $key ) ); ?></p>
 		<?php if ( $ints ) : ?>
 			<div class="ok-addon-int">
-				<span class="ok-addon-int-label"><?php esc_html_e( 'Integrations', 'oikode-newsletter' ); ?></span>
+				<span class="ok-addon-int-label"><?php printf( esc_html__( 'Extends %s with:', 'oikode-newsletter' ), 'Oikode Newsletter' ); ?></span>
 				<ul>
 					<?php foreach ( $ints as $i ) : ?><li><?php echo esc_html( $i ); ?></li><?php endforeach; ?>
 				</ul>

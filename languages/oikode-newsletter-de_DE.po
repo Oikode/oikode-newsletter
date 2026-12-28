@@ -1066,3 +1066,6 @@ msgstr "Anmelde- & Abmeldeformular in den Newsletter-Einstellungen wählbar."
 msgid "Oikode Plugins"
 msgstr "Oikode-Plugins"
 
+
+msgid "Extends %s with:"
+msgstr "Erweitert %s um:"
