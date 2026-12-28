@@ -32,10 +32,11 @@ final class Addons {
 			'zip'   => 'https://github.com/Oikode/oikode-ct-suite/releases/latest/download/oikode-ct-suite.zip',
 		],
 		'oikode-youtube' => [
-			'file'  => 'oikode-youtube/oikode-youtube.php',
-			'name'  => 'oikode-youtube',
-			'title' => 'Oikode YouTube',
-			'zip'   => 'https://github.com/Oikode/oikode-youtube/releases/latest/download/oikode-youtube.zip',
+			'file'   => 'oikode-youtube/oikode-youtube.php',
+			'name'   => 'oikode-youtube',
+			'title'  => 'Oikode YouTube',
+			'zip'    => 'https://github.com/Oikode/oikode-youtube/releases/latest/download/oikode-youtube.zip',
+			'listed' => false,
 		],
 		'oikode-newsletter' => [
 			'file'  => 'oikode-newsletter/oikode-newsletter.php',
