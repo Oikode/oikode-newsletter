@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/Oikode/oikode-newsletter
  * Update URI:        https://github.com/Oikode/oikode-newsletter
  * Description:       Newsletter-Verwaltung: Abonnenten mit Double-Opt-in, Gruppen, Mail-Vorlagen, Kampagnen mit Versand-Queue, Open-/Click-Tracking und Bounce-Handling.
- * Version:           0.9.0
+ * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Kai Naumann / Oikode
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OKNL_VERSION', '0.9.0' );
+define( 'OKNL_VERSION', '1.0.0' );
 define( 'OKNL_DB_VERSION', '1' );
 define( 'OKNL_FILE', __FILE__ );
 define( 'OKNL_DIR', plugin_dir_path( __FILE__ ) );

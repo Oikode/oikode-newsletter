@@ -3,7 +3,7 @@ Contributors: oikode
 Tags: newsletter, subscribers, campaigns, double opt-in
 Requires at least: 6.4
 Requires PHP: 8.1
-Stable tag: 0.9.0
+Stable tag: 1.0.0
 License: GPLv3 or later
 
 Newsletter-Verwaltung: Abonnenten mit Double-Opt-in, Gruppen, Mail-Vorlagen, Kampagnen mit Versand-Queue und Tracking.
@@ -24,6 +24,11 @@ Newsletter-Verwaltung: Abonnenten mit Double-Opt-in, Gruppen, Mail-Vorlagen, Kam
 3. Unter „Oikode Newsletter" Gruppen und Vorlagen anlegen
 
 == Changelog ==
+
+= 1.0.0 =
+* Erstes stabiles Release.
+* Fix: Klick-Tracking leitet jetzt korrekt auf externe URLs weiter.
+* Fix: Kampagnen-Status berücksichtigt unklare Zustellungen (needs_review).
 
 = 0.9.0 =
 * Komplette deutsche Uebersetzung (325 Strings, de_DE + de_DE_formal)

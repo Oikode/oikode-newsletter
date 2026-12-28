@@ -135,7 +135,8 @@ final class Plugin {
 			exit;
 		}
 		MailLogRepository::record_click( $log_id, $url );
-		wp_safe_redirect( $url );
+		// Signatur-validierte URL — wp_safe_redirect würde externe Ziele verwerfen.
+		wp_redirect( $url );
 		exit;
 	}
 

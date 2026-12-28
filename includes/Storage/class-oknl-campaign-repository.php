@@ -151,7 +151,7 @@ final class CampaignRepository {
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare( "SELECT status, COUNT(*) AS cnt FROM {$wpdb->prefix}oknl_mail_log WHERE campaign_id = %d GROUP BY status", $campaign_id )
 		);
-		$stats = [ 'sent' => 0, 'failed' => 0, 'queued' => 0, 'skipped' => 0, 'processing' => 0, 'bounced' => 0, 'opened' => 0, 'clicked' => 0 ];
+		$stats = [ 'sent' => 0, 'failed' => 0, 'queued' => 0, 'skipped' => 0, 'processing' => 0, 'bounced' => 0, 'uncertain' => 0, 'opened' => 0, 'clicked' => 0 ];
 		foreach ( (array) $rows as $r ) {
 			if ( isset( $stats[ $r->status ] ) ) {
 				$stats[ $r->status ] = (int) $r->cnt;
