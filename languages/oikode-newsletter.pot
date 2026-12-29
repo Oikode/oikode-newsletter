@@ -1531,3 +1531,19 @@ msgstr ""
 msgid "Oikode Plugins"
 msgstr ""
 
+
+#: block/index.js
+msgid "Title"
+msgstr ""
+
+#: block/index.js
+msgid "Fixed groups"
+msgstr ""
+
+#: block/index.js
+msgid "No public groups yet."
+msgstr ""
+
+#: block/index.js
+msgid "Subscribers are always assigned to the selected groups (no visitor choice)."
+msgstr ""

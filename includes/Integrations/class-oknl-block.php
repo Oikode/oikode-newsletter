@@ -25,6 +25,18 @@ final class Block {
 		register_block_type( OKNL_DIR . 'block', [
 			'render_callback' => [ self::class, 'render' ],
 		] );
+		// Alle Gruppen für die Checkbox-Auswahl der festen Zuordnung im Editor.
+		add_action( 'enqueue_block_editor_assets', function () {
+			$groups = array_map(
+				fn( $g ) => [ 'id' => (int) $g->id, 'name' => $g->name ],
+				\Oikode\Newsletter\Storage\GroupRepository::list()
+			);
+			wp_add_inline_script(
+				'oikode-newsletter-subscribe-editor-script',
+				'window.okNlBlockGroups = ' . wp_json_encode( $groups ) . ';',
+				'before'
+			);
+		} );
 	}
 
 	public static function render( array $attrs ): string {
