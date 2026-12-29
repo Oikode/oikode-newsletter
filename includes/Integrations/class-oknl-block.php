@@ -15,8 +15,8 @@ final class Block {
 		add_action( 'init', [ self::class, 'block' ] );
 		// Gemeinsamer oikode-Bereich ganz oben (dedupe mit den anderen Plugins)
 		add_filter( 'block_categories_all', function ( array $cats ) {
-			$cats = array_values( array_filter( $cats, fn( $c ) => 'oikode' !== ( $c['slug'] ?? '' ) ) );
-			array_unshift( $cats, [ 'slug' => 'oikode', 'title' => 'oikode', 'icon' => null ] );
+			$cats = array_values( array_filter( $cats, fn( $c ) => 'oikode-newsletter' !== ( $c['slug'] ?? '' ) ) );
+			array_unshift( $cats, [ 'slug' => 'oikode-newsletter', 'title' => 'oikode · Newsletter', 'icon' => null ] );
 			return $cats;
 		} );
 	}

@@ -2,7 +2,7 @@
 	"apiVersion": 3,
 	"name": "oikode-newsletter/subscribe",
 	"title": "Newsletter Signup",
-	"category": "oikode",
+	"category": "oikode-newsletter",
 	"icon": "email-alt",
 	"description": "Newsletter signup form with double opt-in.",
 	"textdomain": "oikode-newsletter",
